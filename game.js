@@ -116,6 +116,7 @@ function updateStatus(){
   if(online){updateOnlineStatus();return}
   $('#undo').disabled=!canUndo();$('#hint').disabled=over||thinking||!playerTurn();
   $('#machine-level').textContent=duo?'':LEVELS[level];$('#machine-level').className=`level level-${level}`;
+  $('#talk').hidden=duo;
   $('#machine-turn').textContent=!duo&&!over&&!mine?'Đang nghĩ…':'';
   if(duo){
     for(const [title,sub,s] of [['#status','#status-sub',human],['#machine-name','#machine-side',other(human)]]){
@@ -263,7 +264,7 @@ const opponent=()=>online?'online':duo?'duo':'solo';
 onChoice('opponent',v=>{
   if(v==='online'){showOnlineBox();return}
   if(online&&!askLeaveOnline())return;
-  restartWith(v===opponent(),()=>{duo=v==='duo'});
+  restartWith(v===opponent(),()=>{duo=v==='duo';stopTalk()});
 });
 onChoice('side',v=>restartWith(Number(v)===human,()=>{human=Number(v)}));
 // Đổi độ khó cũng mở ván mới, để kết quả luôn được tính đúng cho một mức.

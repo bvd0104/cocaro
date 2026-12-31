@@ -10,7 +10,8 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 - Luật chặn hai đầu: đủ 5 quân liền trở lên là thắng, trừ khi cả hai đầu đều bị quân đối thủ chặn sát. Mép bàn không tính là chặn. Bàn kín mà chưa ai thắng là hòa.
 - Đi lại, gợi ý, đồng hồ 5, 10 hoặc 15 phút mỗi bên, tự lưu ván và thành tích trong trình duyệt.
 - Màn hình cảm ứng mặc định phải chạm hai lần mới đánh, để không đánh nhầm ô; đổi được trong Tùy chọn. Bàn phím dùng mũi tên và Enter.
-- Nút "Lịch sử & xếp hạng" trong Tùy chọn: 50 ván gần nhất của máy này, xếp hạng người chơi và thống kê theo từng ngày. Phần xếp hạng và theo ngày dành cho chủ trang, phải nhập mã.
+- Chơi với máy có nút mic "Nói chuyện": máy chào và đáp vài câu đơn giản (xin chào, luật chơi, gợi ý, cảm ơn…) bằng chữ, kèm giọng nói nếu trình duyệt có giọng tiếng Việt. Nhận lời nói dùng dịch vụ có sẵn của trình duyệt, Chrome và Safari có thể gửi tiếng tới Google, Apple; trình duyệt không hỗ trợ thì máy chỉ nghe có tiếng hay không.
+- Nút "Lịch sử & xếp hạng" trong Tùy chọn: 50 ván gần nhất của máy này, xếp hạng người chơi và thống kê theo từng ngày. Xếp hạng ai cũng xem được (tên và số ván đã xong, tối đa 50 người); phần theo ngày dành cho chủ trang, phải nhập mã.
 
 ## Các file
 
@@ -18,6 +19,7 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 - `ai.js`: máy chơi, tìm kiếm alpha-beta kèm dò chuỗi thắng bằng nước đánh bốn. Chạy ở luồng riêng (Web Worker) nên trang không bị khựng.
 - `game.js`: giao diện và diễn biến ván. `sound.js`: âm thanh. `report.js`: gửi kết quả ván.
 - `online.js`: chơi online và chat. `voice.js`: nói chuyện bằng mic qua WebRTC.
+- `talk.js`: nói chuyện với máy. `replies.js`: các câu máy đáp, thêm câu mới ở đây.
 - `thong-ke.js`: bảng người chơi theo ngày, phải có mã. `thong-ke.html` chỉ chuyển địa chỉ cũ về trang chơi.
 - `server/`: máy chủ. `stats.mjs` xử lý thống kê, `room.mjs` giữ một bàn online, `local.mjs` để thử trên máy, `worker.mjs` cho Cloudflare.
 

@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#18231e"><meta name="description" content="Cờ caro 15×15: chơi với máy, hai người chung máy hoặc hai máy có chat và mic. Luật chặn hai đầu.">
   <meta property="og:title" content="Cờ Caro • Vào bàn chơi với mình"><meta property="og:description" content="Mở link là vào bàn, vừa đánh cờ vừa nhắn tin và nói chuyện."><meta property="og:type" content="website">
   <title>Cờ Caro</title>
-  <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=6">
+  <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <div id="scene" class="scene" aria-hidden="true">
@@ -17,8 +17,8 @@
       <div class="board-area">
         <div class="player" id="machine-player"><span class="avatar" id="machine-avatar"></span><div><b><span id="machine-name">Máy · </span><span id="machine-level" class="level"></span></b><small id="machine-side"></small></div><span class="turn-tag" id="machine-turn"></span><span class="clock" id="machine-clock" role="timer"></span><span id="bubble" class="bubble" hidden></span></div>
         <div class="board-frame"><div id="columns" class="labels columns" aria-hidden="true"></div><div id="rows" class="labels rows" aria-hidden="true"></div><div id="board" class="board" role="group" aria-label="Bàn cờ caro 15 nhân 15, dùng phím mũi tên để di chuyển"></div></div>
-        <div class="player" id="human-player"><span class="avatar" id="human-avatar"></span><div aria-live="polite"><b id="status"></b><small id="status-sub"></small></div><span class="clock" id="human-clock" role="timer"></span><button id="tea" class="tea" aria-label="Ly trà đá, chạm để uống"><svg viewBox="0 0 34 46" aria-hidden="true"><clipPath id="glass-shape"><path d="M4 3H30L27 43H7Z"/></clipPath><ellipse class="tea-shadow" cx="17" cy="43.5" rx="14" ry="2.4"/><g clip-path="url(#glass-shape)"><g class="tea-liquid"><path class="tea-fill" d="M0 11H34V60H0Z"/><path class="ice" d="M8 9l8-2 2 8-8 2zM18 12l8 2-2 8-8-2zM10 20l7-1 1 7-7 1z"/></g></g><path class="glass" d="M4 3H30L27 43H7Z"/><path class="shine" d="M9 8L11 38"/></svg></button></div>
-        <div class="actions"><button id="undo"><i>↶</i>Đi lại</button><button id="hint"><i>✧</i>Gợi ý</button><button id="new-game" class="primary"><i>↻</i>Ván mới</button><button id="open-panel" aria-controls="panel" aria-expanded="false"><i>☰</i>Tùy chọn</button></div>
+        <div class="player" id="human-player"><span class="avatar" id="human-avatar"></span><div aria-live="polite"><b id="status"></b><small id="status-sub"></small></div><span id="my-bubble" class="bubble mine-bubble" role="status" hidden></span><span class="clock" id="human-clock" role="timer"></span><button id="tea" class="tea" aria-label="Ly trà đá, chạm để uống"><svg viewBox="0 0 34 46" aria-hidden="true"><clipPath id="glass-shape"><path d="M4 3H30L27 43H7Z"/></clipPath><ellipse class="tea-shadow" cx="17" cy="43.5" rx="14" ry="2.4"/><g clip-path="url(#glass-shape)"><g class="tea-liquid"><path class="tea-fill" d="M0 11H34V60H0Z"/><path class="ice" d="M8 9l8-2 2 8-8 2zM18 12l8 2-2 8-8-2zM10 20l7-1 1 7-7 1z"/></g></g><path class="glass" d="M4 3H30L27 43H7Z"/><path class="shine" d="M9 8L11 38"/></svg></button></div>
+        <div class="actions"><button id="undo"><i>↶</i>Đi lại</button><button id="hint"><i>✧</i>Gợi ý</button><button id="new-game" class="primary"><i>↻</i>Ván mới</button><button id="talk" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span id="talk-label">Nói chuyện</span></button><button id="open-panel" aria-controls="panel" aria-expanded="false"><i>☰</i>Tùy chọn</button></div>
         <div class="actions online-actions"><button id="online-draw"><i>⚖</i><span id="online-draw-label">Xin hòa</span></button><button id="online-resign"><i>⚑</i><span id="online-resign-label">Đầu hàng</span></button><button id="online-mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span id="online-mic-label">Bật mic</span></button><button id="online-info"><i>⇪</i>Mời, rời</button><button id="online-panel"><i>☰</i>Tùy chọn</button></div>
       </div>
       <section id="chat" class="chat" aria-label="Nhắn tin với đối thủ">
@@ -42,7 +42,7 @@
           <div><h2>Chạm để đánh</h2><div class="choices"><button data-taps="1">1 lần</button><button data-taps="2">2 lần</button></div></div>
           <div><h2>Âm thanh</h2><div class="choices"><button data-sound="on">Bật</button><button data-sound="off">Tắt</button></div></div>
         </div>
-        <div class="name-row"><h2><label for="player-name">Tên của bạn</label></h2><input id="player-name" maxlength="16" placeholder="Chưa đặt tên" autocomplete="nickname"><p>Tên và kết quả ván đấu với máy, ván online được gửi cho chủ trang để thống kê.</p></div>
+        <div class="name-row"><h2><label for="player-name">Tên của bạn</label></h2><input id="player-name" maxlength="16" placeholder="Chưa đặt tên" autocomplete="nickname"><p>Tên và kết quả ván đấu với máy, ván online được gửi cho chủ trang và hiện trên bảng xếp hạng.</p></div>
         <h2>Nước đánh <span id="move-count"></span></h2>
         <div id="history" class="history"></div>
       </aside>
@@ -81,10 +81,12 @@
       </section>
       <section id="ranking" class="ranking">
       <h3>Xếp hạng người chơi</h3>
-      <form id="players-login" class="players-login"><input id="players-key" type="password" placeholder="Mã của chủ trang" aria-label="Mã xem thống kê" autocomplete="current-password" required><button class="primary">Xem</button></form>
-      <div id="players-range" class="choices" hidden><button data-range="7">7 ngày</button><button data-range="30">30 ngày</button><button data-range="90">90 ngày</button></div>
+      <div id="players-range" class="choices"><button data-range="7">7 ngày</button><button data-range="30">30 ngày</button><button data-range="90">90 ngày</button></div>
       <p id="players-note" role="status"></p>
-      <div id="players-report" class="players-report" hidden><div class="day"><div class="wrap" id="players-people"></div></div><h3>Theo ngày</h3><div id="players-days"></div></div>
+      <div id="players-report" class="players-report" hidden><div class="day"><div class="wrap" id="players-people"></div></div></div>
+      <h3>Theo ngày</h3><p id="players-owner" role="status"></p>
+      <form id="players-login" class="players-login"><input id="players-key" type="password" placeholder="Mã của chủ trang" aria-label="Mã xem thống kê" autocomplete="current-password" required><button class="primary">Xem</button></form>
+      <div id="players-days" hidden></div>
       <button id="players-logout" class="quiet">Quên mã trên máy này</button>
       </section>
       </div>
@@ -93,12 +95,12 @@
     <dialog id="ask" class="result" aria-labelledby="ask-title">
       <form id="ask-form" method="dialog">
         <h2 id="ask-title">Bạn tên gì?</h2>
-        <p>Tên và kết quả ván đấu với máy, ván online được gửi cho chủ trang để thống kê. Không muốn thì bỏ qua, ván của bạn được ghi là Khách.</p>
+        <p>Tên và kết quả ván đấu với máy, ván online được gửi cho chủ trang và hiện trên bảng xếp hạng, ai cũng xem được. Không muốn hiện tên thì bỏ qua, bạn được ghi là Khách.</p>
         <input id="ask-name" maxlength="16" placeholder="Tên hoặc biệt danh" aria-label="Tên của bạn" autocomplete="nickname" required>
         <button class="primary">Vào chơi</button>
       </form>
       <button id="ask-skip" class="quiet">Bỏ qua</button>
     </dialog>
   </main>
-  <script src="rules.js?v=6"></script><script src="ai.js?v=6"></script><script src="sound.js?v=6"></script><script src="game.js?v=6"></script><script src="report.js?v=6"></script><script src="thong-ke.js?v=6"></script><script src="online.js?v=6"></script><script src="voice.js?v=6"></script>
+  <script src="rules.js?v=7"></script><script src="ai.js?v=7"></script><script src="sound.js?v=7"></script><script src="game.js?v=7"></script><script src="report.js?v=7"></script><script src="thong-ke.js?v=7"></script><script src="online.js?v=7"></script><script src="voice.js?v=7"></script><script src="replies.js?v=7"></script><script src="talk.js?v=7"></script>
 </body></html>

@@ -101,7 +101,7 @@ button:disabled { opacity: .45; cursor: default; filter: none; }
 button.primary { border-color: #d2ab67; background: #d5ad68; color: #182019; font-weight: 600; }
 button i { margin-right: 7px; font-style: normal; }
 #open-panel, #close-panel, .backdrop { display: none; }
-.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
 
 #open-stats { float: right; min-height: 34px; margin-top: -6px; font-size: 13px; }
 .panel { margin-top: 0; padding: 22px; border: 1px solid #d9b8752b; border-radius: 14px; background: var(--panel); }
@@ -201,6 +201,8 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
 .ranking .me td { background: #d5ad681f; }
 .players-login { display: grid; grid-template-columns: 1fr 96px; gap: 8px; }
 .players-login input { margin: 0; }
+.players #players-owner { min-height: 0; margin: 0 0 8px; text-align: left; }
+.players #players-owner:empty { display: none; }
 .day { margin-bottom: 8px; border: 1px solid #d9b8752b; border-radius: 12px; background: #1b2821; text-align: left; }
 .day summary { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px; font-size: 14px; cursor: pointer; }
 .day summary b { min-width: 92px; }
@@ -217,10 +219,12 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
 /* Chơi online: khung chat, mic và hộp mời. */
 .app:not(.online) .online-actions, .app:not(.online) .chat, .online .actions:not(.online-actions), .online .solo-only, .online .local-only, .online #result-undo, #online-panel { display: none; }
 .online .result-actions:has(#result-undo), .online-box .result-actions:has([hidden]) { grid-template-columns: 1fr; }
-.online-actions { grid-template-columns: repeat(4, 1fr); }
-.online-actions button { min-width: 0; padding-inline: 4px; }
-.online-actions svg { width: 17px; height: 17px; margin-right: 6px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-#online-mic.live { border-color: #ff9b86; background: #b8382b; color: #fff; }
+.actions button { min-width: 0; padding-inline: 4px; }
+.actions button[hidden] { display: none; }
+.actions svg { width: 17px; height: 17px; margin-right: 6px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#online-mic.live, #talk.live { border-color: #ff9b86; background: #b8382b; color: #fff; }
+/* Vòng sáng theo độ to của tiếng, để biết mic có bắt được không. */
+#talk.live { box-shadow: 0 0 0 calc(var(--level, 0) * 9px) #ff9b8666; }
 .chat { display: flex; flex-direction: column; min-width: 0; padding: 10px 12px 12px; border-radius: 14px; background: #0e1816e0; }
 .chat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; color: var(--gold-soft); font-size: 12.5px; }
 .chat-head button { flex: none; min-height: 32px; font-size: 12.5px; }
@@ -236,7 +240,8 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
 .chat-quick button { flex: none; min-width: 40px; min-height: 36px; padding: 0 10px; font-size: 13.5px; white-space: nowrap; }
 .chat-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 6px; }
 .chat-form button { min-width: 64px; }
-#machine-player { position: relative; }
+#machine-player, #human-player { position: relative; }
+.mine-bubble.bubble { top: auto; bottom: calc(100% + 2px); border-radius: 13px 13px 13px 3px; background: #dcefd8; }
 .bubble { position: absolute; z-index: 3; top: calc(100% - 6px); left: 58px; display: -webkit-box; max-width: calc(100% - 74px); overflow: hidden; padding: 7px 12px; border-radius: 3px 13px 13px; background: #f6e7c4; color: #2a2117; font-size: 14px; font-weight: 600; box-shadow: 0 3px 12px #0009; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; pointer-events: none; }
 .bubble[hidden], .online-box [hidden], .result button[hidden] { display: none; }
 .online #machine-name { display: inline-block; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
@@ -286,12 +291,11 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
   .columns { left: 4.2%; right: 1.5%; bottom: 2.1%; }
   .rows { top: 1.5%; bottom: 4.2%; left: 2.1%; }
   .cell { padding: 0; }
-  .actions { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .actions { gap: 6px; }
   .actions button { min-height: 54px; padding: 4px 2px; font-size: 13px; }
   .actions i { display: block; margin: 0 0 1px; font-size: 17px; line-height: 1.1; }
-  .online-actions { grid-template-columns: repeat(5, 1fr); }
-  .online-actions button { font-size: 12px; }
-  .online-actions svg { display: block; margin: 0 auto 2px; }
+  .actions button { font-size: 12px; }
+  .actions svg { display: block; margin: 0 auto 2px; }
   /* Bàn cờ và chat cùng nằm trong một màn hình; máy thấp quá thì cuộn. */
   .online .layout { align-content: center; gap: 8px; }
   .online .board-area { width: min(100%, max(300px, calc(100vh - 426px))); width: min(100%, max(300px, calc(100dvh - 426px))); }
@@ -311,6 +315,6 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
   .board-area { width: 100%; display: grid; grid-template-columns: calc(100dvh - 12px) minmax(0, 1fr); align-content: center; gap: 0 14px; }
   .board-frame { grid-row: 1 / 4; grid-column: 1; }
   .player, .actions { grid-column: 2; }
-  .actions { grid-template-columns: 1fr 1fr; }
+  .actions { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .panel, .tea-liquid { transition: none; } .result[open], .cell .mark path, .win-line line { animation: none; } }

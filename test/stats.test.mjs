@@ -1,7 +1,7 @@
 // Chạy: node --test test/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseEvent,summarize,handle,dayOf} from '../server/stats.mjs';
+import {parseEvent,summarize,ranking,handle,dayOf} from '../server/stats.mjs';
 import {MemoryStore,localOrigin} from '../server/local.mjs';
 const id=n=>String(n).padStart(32,'0'),now=Date.now();
 const xWins=[0,100,1,102,2,104,3,106,4];
@@ -30,6 +30,13 @@ test('gộp theo ngày và theo người, ván bỏ dở không vào tỉ lệ t
   assert.deepEqual(days.map(d=>[d.day,d.people.length,d.done,d.rate,d.open]),[['2026-12-31',2,3,33,1],['2026-12-30',1,1,100,0]]);
   assert.deepEqual(people.map(p=>[p.name,p.days,p.w,p.done,p.rate]),[['N1',2,1,3,33],['N2',1,1,1,100]]);
 });
+test('xếp hạng công khai: theo số ván thắng, không lộ ngày chơi, ván bỏ dở, mã người chơi',()=>{
+  const row=(visitor,result,count)=>({day:'2026-12-31',visitor:id(visitor),name:`N${visitor}`,level:4,result,count});
+  const people=ranking([row(1,'w',2),row(1,'l',2),row(2,'w',2),row(3,'w',1),row(4,null,5)]);
+  assert.deepEqual(people.map(p=>p.name),['N2','N1','N3']);
+  assert.deepEqual(Object.keys(people[0]).sort(),['d','id','l','levels','name','rate','w']);
+  assert.equal(people[0].id.length,6);
+});
 test('máy chủ: ghi, thay kết quả sau khi đi lại, chặn người lạ',async()=>{
   const options={store:new MemoryStore(),key:'bi-mat',origins:localOrigin};
   const send=(path,init={},origin='http://localhost:5500')=>handle(new Request(`http://x${path}`,{...init,headers:{Origin:origin,...init.headers}}),options);
@@ -44,6 +51,8 @@ test('máy chủ: ghi, thay kết quả sau khi đi lại, chặn người lạ'
   // Người khác không ghi đè được ván này.
   assert.equal((await post({visitor:id(3)})).status,403);
   assert.equal((await send('/thong-ke')).status,401);
+  assert.equal((await (await send('/xep-hang?ngay=7')).json()).people[0].w,1);
+  assert.equal((await send('/xep-hang',{},'https://trang-la.example')).status,403);
   assert.equal((await send('/thong-ke',{headers:{Authorization:'Bearer %'}})).status,401);
   options.key='mã có dấu 100%';
   assert.equal((await send('/thong-ke',{headers:{Authorization:`Bearer ${encodeURIComponent(options.key)}`}})).status,200);

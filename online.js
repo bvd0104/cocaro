@@ -13,7 +13,7 @@ function sendOnline(message){if(connected())online.socket.send(JSON.stringify(me
 function openTable(code,create=null){
   if(online)closeTable();
   // Hủy nước máy đang tính dở, kẻo nó lọt vào ván online. Ván đang chơi trên máy này vẫn được giữ.
-  saveGame();cancelAi();
+  saveGame();cancelAi();stopTalk();
   online={code,create,state:null,socket:null,retry:0,seen:0,timer:0,shownRound:0};
   history.replaceState(null,'',`?ban=${code}`);
   $('#chat-log').replaceChildren();connectOnline();showOnlineBox('Đang kết nối…');
@@ -181,9 +181,9 @@ function chatLine({mine,text,at}){
   line.append(time);return line;
 }
 // Khung chat có thể nằm ngoài màn hình nên lời của đối thủ còn hiện cạnh tên họ một lúc.
-function showBubble(text){
+function showBubble(text,quiet=false){
   const bubble=$('#bubble');clearTimeout(bubble.timer);bubble.textContent=text;bubble.hidden=false;
-  bubble.timer=setTimeout(()=>{bubble.hidden=true},6000);playSound('message');
+  bubble.timer=setTimeout(()=>{bubble.hidden=true},6000);if(!quiet)playSound('message');
 }
 function showChat({list,add}){
   const log=$('#chat-log'),atEnd=log.scrollHeight-log.scrollTop-log.clientHeight<40;

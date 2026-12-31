@@ -53,6 +53,13 @@ export function summarize(groups){
     people:[...people.values()].map(p=>close({...p,days:p.days.size})).sort(order)
   };
 }
+// Bảng xếp hạng cho mọi người xem: chỉ tên và số ván đã xong, không có ngày chơi hay ván bỏ dở.
+// Xếp theo số ván thắng, bằng nhau thì tới tỉ lệ thắng.
+const RANKING_SIZE=50;
+export function ranking(groups){
+  return summarize(groups).people.filter(p=>p.done).sort((a,b)=>b.w-a.w||b.rate-a.rate||b.done-a.done).slice(0,RANKING_SIZE)
+    .map(({id,name,w,l,d,rate,levels})=>({id,name,w,l,d,rate,levels}));
+}
 export const sinceDay=(range,now)=>dayOf(now-(Math.min(365,Math.max(1,Number(range)||30))-1)*DAY_MS);
 
 // So mã theo dấu băm nên thời gian so không tiết lộ mã đúng tới đâu.
@@ -75,6 +82,7 @@ export async function handle(request,{store,key,origins}){
     const row=parseEvent(await request.text(),Date.now());if(!row)return reply(400,{error:'bad-request'});
     return await store.record(row)?reply(200,{ok:true}):reply(403,{error:'limit'});
   }
+  if(request.method==='GET'&&pathname==='/xep-hang')return reply(200,{people:ranking(await store.groups(sinceDay(searchParams.get('ngay'),Date.now())))});
   if(request.method==='GET'&&pathname==='/thong-ke'){
     // Mã có thể có dấu nên trang gửi ở dạng mã hóa phần trăm.
     let given;try{given=decodeURIComponent(request.headers.get('Authorization')?.replace(/^Bearer /,'')||'')}catch{/* Sai dạng thì coi như sai mã. */}
