@@ -29,8 +29,8 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 
 ## Mic và chat
 
-- Tiếng nói đi thẳng giữa hai máy, máy chủ chỉ giúp hai máy tìm thấy nhau và không lưu gì. Vì nối thẳng nên hai máy biết địa chỉ IP của nhau.
-- Chưa có máy chủ chuyển tiếp (TURN), nên một số mạng 4G hoặc mạng công ty có thể không nối tiếng được; chơi và chat vẫn bình thường.
+- Tiếng nói ưu tiên đi thẳng giữa hai máy (WebRTC), nên hai máy biết địa chỉ IP của nhau.
+- Sau 4 giây chưa nối thẳng được (hay gặp ở mạng 4G) thì tiếng đi vòng qua máy chủ của bàn: chất lượng như điện thoại, trễ hơn một chút, tốn khoảng 1,3 MB mỗi phút nói. Máy chủ chỉ chuyển, không lưu.
 - Mic chỉ dùng được trên trang `https` hoặc `localhost`.
 - Bàn online giữ 50 tin nhắn gần nhất và tự xóa sau 24 giờ không ai chơi.
 - Thử hai người trên một máy: mở `http://localhost:5520` và `http://127.0.0.1:5520`, hai địa chỉ này lưu dữ liệu riêng.

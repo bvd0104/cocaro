@@ -50,7 +50,7 @@ export class Room{
     const s=this.state,seat=this.seatOf(token),rival=seat&&s.seats[other(seat)],direct=[];
     if(!seat)return{direct,quiet:m.type!=='sync'};
     if(m.type==='rtc'){
-      // Máy chủ chỉ chuyển tín hiệu để hai máy tìm thấy nhau; tiếng nói đi thẳng giữa hai máy.
+      // Máy chủ chỉ chuyển, không lưu: tín hiệu để hai máy tìm thấy nhau, và tiếng nói khi hai máy không nối thẳng được.
       if(rival&&m.data&&typeof m.data==='object')direct.push({to:rival,data:{type:'rtc',data:m.data}});
       return{direct,quiet:true};
     }
