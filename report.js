@@ -1,4 +1,5 @@
 // Gửi kết quả ván đấu với máy về máy chủ thống kê (server/) để chủ trang biết mỗi ngày có ai chơi.
+// Ván online do máy chủ của bàn tự ghi, trang không phải gửi.
 // STATS_SERVER để trống là chưa bật: không hỏi tên, không gửi gì. Mở trang qua localhost thì dùng server/local.mjs.
 const STATS_SERVER='https://co-caro-thong-ke.bvd0104.workers.dev';
 const statsServer=['localhost','127.0.0.1'].includes(location.hostname)?'http://127.0.0.1:8788':STATS_SERVER;
@@ -36,7 +37,11 @@ function reportStart(again=false){if(again||moves.length===human)report({type:'s
 function reportEnd(){report({type:'end',game:gameId,at:Date.now(),level,side:human,moves:moves.slice(),timedOut})}
 
 $('#player-name').value=savedName()||'';
-function saveName(value){writeStore(NAME_KEY,value.trim().slice(0,16));$('#player-name').value=savedName()}
+function saveName(value){
+  writeStore(NAME_KEY,value.trim().slice(0,16));$('#player-name').value=savedName();
+  // Đang ngồi bàn online thì đối thủ thấy tên mới ngay.
+  if(online)sendOnline({type:'name',name:savedName()});
+}
 $('#player-name').onchange=e=>saveName(e.target.value);
 $('.app').classList.toggle('reporting',Boolean(statsServer));
 $('#ask-form').onsubmit=()=>saveName($('#ask-name').value);

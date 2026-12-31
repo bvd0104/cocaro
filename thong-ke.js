@@ -10,13 +10,13 @@
   const percent=x=>x.rate===null?'–':`${x.rate}%`,showDay=day=>day.split('-').reverse().join('/');
   function table(people,withDays){
     const el=make('table'),head=make('tr'),body=make('tbody'),top=make('thead');
-    for(const title of ['Tên','Tỉ lệ thắng',...(withDays?['Số ngày']:[]),'Đã xong','Thắng','Thua','Hòa','Bỏ dở','Dễ','Vừa','Khó'])head.append(make('th',title));
+    for(const title of ['Tên','Tỉ lệ thắng',...(withDays?['Số ngày']:[]),'Đã xong','Thắng','Thua','Hòa','Bỏ dở','Dễ','Vừa','Khó','Online'])head.append(make('th',title));
     for(const p of people){
       const row=make('tr'),name=make('td',`${p.name||'Khách'} `);name.append(make('small',p.id));row.append(name,make('td',percent(p),'rate'));
       if(withDays)row.append(make('td',p.days));
       for(const v of [p.done,p.w,p.l,p.d])row.append(make('td',v));
       row.append(make('td',p.open));
-      for(const l of [1,2,3])row.append(make('td',p.levels[l][1]?p.levels[l].join('/'):'–'));
+      for(const l of [1,2,3,4])row.append(make('td',p.levels[l]?.[1]?p.levels[l].join('/'):'–'));
       body.append(row);
     }
     top.append(head);el.append(top,body);return el;
@@ -29,7 +29,7 @@
     }));
     $('#players-people').replaceChildren(table(people,true));
     $('#players-report').hidden=!days.length;
-    note.textContent=days.length?`${people.length} người trong ${range} ngày qua. Cột Dễ, Vừa, Khó là số ván thắng trên số ván đã xong.`:`Chưa có ai chơi trong ${range} ngày qua.`;
+    note.textContent=days.length?`${people.length} người trong ${range} ngày qua. Cột Dễ, Vừa, Khó, Online là số ván thắng trên số ván đã xong.`:`Chưa có ai chơi trong ${range} ngày qua.`;
   }
   // message là câu báo khi phải nhập lại mã.
   async function load(message='Chỉ chủ trang có mã mới xem được.'){

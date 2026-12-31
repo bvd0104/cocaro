@@ -1,7 +1,7 @@
 // Giao diện và diễn biến ván cờ. Luật nằm ở rules.js, máy chơi ở ai.js, âm thanh ở sound.js, gửi thống kê ở report.js.
 const rules=caroRules(),{SIZE,CELLS,other,sideToMove,boardFrom,outcome,notation}=rules;
 const $=s=>document.querySelector(s);
-const LEVELS={1:'Dễ',2:'Vừa',3:'Khó'},CLOCKS=[0,5,10,15],sideName=s=>s===1?'Quân X':'Quân O';
+const LEVELS={1:'Dễ',2:'Vừa',3:'Khó'},ONLINE_LEVEL=4,CLOCKS=[0,5,10,15],sideName=s=>s===1?'Quân X':'Quân O';
 const MARKS={
   1:'<svg class="mark x" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="100" d="M22 20C40 41 60 62 80 82"/><path pathLength="100" d="M80 19C61 40 41 60 20 81"/></svg>',
   2:'<svg class="mark o" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="100" d="M53 17C31 15 16 32 17 52C18 71 33 84 52 83C71 82 84 68 83 48C82 29 69 16 47 18"/></svg>'
@@ -119,8 +119,8 @@ function updateStatus(){
   $('#machine-turn').textContent=!duo&&!over&&!mine?'Đang nghĩ…':'';
   if(duo){
     for(const [title,sub,s] of [['#status','#status-sub',human],['#machine-name','#machine-side',other(human)]]){
-      $(title).textContent=over?(!result.winner?'Hòa cờ!':result.winner===s?'Bạn đã thắng!':'Bạn đã thua!'):s===now?'Lượt của bạn':'Chờ đối thủ đánh';
-      $(sub).textContent=over?`${text.reason}.`:s===now&&pending>=0?'Chạm lần nữa để đánh.':sideName(s);
+      $(title).textContent=sideName(s);
+      $(sub).textContent=over?(!result.winner?'Hòa cờ.':result.winner===s?'Thắng!':'Thua.'):s!==now?'Chờ đến lượt':pending>=0?'Chạm lần nữa để đánh.':'Đến lượt đánh';
     }
     return;
   }
@@ -237,16 +237,16 @@ function restoreGame(){
 }
 function readGames(){
   const list=readStore(GAMES_KEY);
-  return Array.isArray(list)?list.filter(g=>g&&Number.isFinite(g.id)&&[0,1,2,3].includes(g.level)&&['w','l','d','x','o'].includes(g.result)&&Number.isInteger(g.moves)):[];
+  return Array.isArray(list)?list.filter(g=>g&&Number.isFinite(g.id)&&[0,1,2,3,ONLINE_LEVEL].includes(g.level)&&['w','l','d','x','o'].includes(g.result)&&Number.isInteger(g.moves)):[];
 }
 function openStats(){
-  const games=readGames(),solo=games.filter(g=>g.level),count=(l,r)=>solo.filter(g=>g.level===l&&g.result===r).length;
+  const games=readGames(),solo=games.filter(g=>LEVELS[g.level]),count=(l,r)=>games.filter(g=>g.level===l&&g.result===r).length;
   let streak=0,best=0;for(const g of solo){streak=g.result==='w'?streak+1:0;best=Math.max(best,streak)}
   const wins=solo.filter(g=>g.result==='w').length;
   $('#stats-summary').textContent=solo.length?`Thắng ${wins}/${solo.length} ván với máy (${Math.round(wins/solo.length*100)}%) · Chuỗi thắng ${streak}, dài nhất ${best}`:'Chưa có ván nào với máy.';
-  $('#stats-table').innerHTML='<tr><th></th><th>Thắng</th><th>Thua</th><th>Hòa</th></tr>'+[1,2,3].map(l=>`<tr><th class="level-${l}">${LEVELS[l]}</th>${['w','l','d'].map(r=>`<td>${count(l,r)}</td>`).join('')}</tr>`).join('');
+  $('#stats-table').innerHTML='<tr><th></th><th>Thắng</th><th>Thua</th><th>Hòa</th></tr>'+[1,2,3,ONLINE_LEVEL].map(l=>`<tr><th class="level-${l}">${LEVELS[l]||'Online'}</th>${['w','l','d'].map(r=>`<td>${count(l,r)}</td>`).join('')}</tr>`).join('');
   const names={w:'Thắng',l:'Thua',d:'Hòa',x:'X thắng',o:'O thắng'};
-  $('#stats-recent').innerHTML=games.slice(-20).reverse().map(g=>`<div class="game-row"><span>${new Date(g.id).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})}</span><span>${g.level?`Máy ${LEVELS[g.level]}`:'2 người'}</span><span>${g.moves} nước</span><b class="${g.result}">${names[g.result]}</b></div>`).join('')||'<div class="empty">Chơi xong một ván là có ở đây.</div>';
+  $('#stats-recent').innerHTML=games.slice(-20).reverse().map(g=>`<div class="game-row"><span>${new Date(g.id).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})}</span><span>${LEVELS[g.level]?`Máy ${LEVELS[g.level]}`:g.level?'Online':'2 người'}</span><span>${g.moves} nước</span><b class="${g.result}">${names[g.result]}</b></div>`).join('')||'<div class="empty">Chơi xong một ván là có ở đây.</div>';
   $('#stats-clear').disabled=!games.length;togglePanel(false);if(!$('#stats').open)$('#stats').showModal();
 }
 

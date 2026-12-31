@@ -46,13 +46,13 @@ function readFrames(socket,onText){
 }
 const closeFrame=code=>frame(Buffer.from([code>>8,code&255]),8);
 // Nối WebSocket của các bàn online vào một máy chủ http.
-export function serveTables(server){
+export function serveTables(server,store){
   const tables=new Map(),send=(socket,data)=>socket.write(frame(JSON.stringify(data)));
   function publish(code){
     const table=tables.get(code);if(!table)return;
     const {room,sockets}=table;clearTimeout(table.timer);
     if(!room.state){tables.delete(code);for(const socket of sockets.keys())socket.end(closeFrame(1000));return}
-    room.tick(Date.now());
+    room.tick(Date.now());for(const row of room.takeReport(Date.now()))store?.record(row);
     const present=new Set(sockets.values());for(const [socket,token] of sockets)send(socket,room.view(token,present));
     const deadline=room.deadline();if(deadline)table.timer=setTimeout(publish,Math.max(0,deadline-Date.now())+5,code);
   }
@@ -89,11 +89,12 @@ export function serveTables(server){
 
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
   const PORT=8788,store=new MemoryStore(),key=process.env.STATS_KEY||'xem-thu';
-  serveTables(http.createServer(async(request,response)=>{
+  const server=http.createServer(async(request,response)=>{
     const chunks=[];let size=0;
     for await(const chunk of request){size+=chunk.length;if(size>10000){response.writeHead(413).end();return}chunks.push(chunk)}
     const body=request.method==='POST'?Buffer.concat(chunks):undefined;
     const answer=await handle(new Request(`http://127.0.0.1:${PORT}${request.url}`,{method:request.method,headers:request.headers,body}),{store,key,origins:localOrigin});
     response.writeHead(answer.status,Object.fromEntries(answer.headers));response.end(Buffer.from(await answer.arrayBuffer()));
-  })).listen(PORT,'127.0.0.1',()=>console.log(`Máy chủ thử: http://127.0.0.1:${PORT}`));
+  });
+  serveTables(server,store).listen(PORT,'127.0.0.1',()=>console.log(`Máy chủ thử: http://127.0.0.1:${PORT}`));
 }

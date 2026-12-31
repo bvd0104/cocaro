@@ -1,6 +1,6 @@
 // Chơi online và chat: máy chủ giữ ván và kiểm tra luật, trang này chỉ gửi thao tác và vẽ lại trạng thái nhận được.
 const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',SEAT_KEY='co-caro-cho-ngoi',BAN=/^[A-HJ-NP-Z2-9]{6}$/;
-const onlineServer=statsServer.replace(/^http/,'ws'),onlineChoice={limit:0,side:1};
+const onlineServer=statsServer.replace(/^http/,'ws'),onlineChoice={limit:0,side:1},PAGE_TITLE=document.title;
 // Mã riêng của trình duyệt này, nhờ đó rớt mạng hay tải lại trang vẫn ngồi đúng chỗ cũ.
 const seatToken=(()=>{let id=readStore(SEAT_KEY);if(!/^[0-9a-f]{32}$/.test(id)){id=newId();writeStore(SEAT_KEY,id)}return id})();
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(n=>CODE_CHARS[n%32]).join('');
@@ -22,7 +22,7 @@ function connectOnline(){
   const table=online;if(!table)return;
   clearTimeout(table.timer);
   const socket=table.socket=new WebSocket(`${onlineServer}/ban/${table.code}`),current=()=>online===table&&table.socket===socket;
-  socket.onopen=()=>{table.seen=Date.now();socket.send(JSON.stringify({type:'enter',token:seatToken,name:savedName()||'',create:table.create}))};
+  socket.onopen=()=>{table.seen=Date.now();socket.send(JSON.stringify({type:'enter',token:seatToken,name:savedName()||'',visitor,create:table.create}))};
   socket.onmessage=event=>{
     if(!current())return;
     table.seen=Date.now();table.retry=0;const m=JSON.parse(event.data);
@@ -64,6 +64,15 @@ function applyOnlineState(state){
   if(!isFull(state))showOnlineBox('Gửi link cho bạn bè. Bạn bè mở link là vào bàn.');
   else if(started){if($('#online').open)$('#online').close();togglePanel(false);if(!result)playSound('start')}
   else if($('#online').open)showOnlineBox();
+  // Chỉ ghi thành tích khi thấy ván kết thúc ngay lúc này, để tải lại trang không ghi trùng.
+  if(result&&state.you&&!fresh&&!before.result&&moves.length>1)
+    writeStore(GAMES_KEY,[...readGames(),{id:Date.now(),level:ONLINE_LEVEL,result:!result.winner?'d':result.winner===state.you?'w':'l',moves:moves.length}].slice(-MAX_GAMES));
+  if(!fresh&&state.you){
+    const rival=rivalSide();
+    if(state.draw===rival&&before.draw!==rival)showBubble('Mình xin hòa nhé?');
+    if(state.again.includes(rival)&&!before.again.includes(rival)&&!state.again.includes(state.you))showBubble('Chơi lại ván nữa nhé?');
+  }
+  keepAwake();
   if(result&&table.shownRound!==state.round){
     table.shownRound=state.round;
     setTimeout(()=>{if(online===table&&table.state.round===state.round)openOnlineResult()},before?1100:0);
@@ -94,6 +103,7 @@ function updateOnlineStatus(){
   const {state}=online,live=connected();
   $('#machine-turn').textContent=$('#machine-level').textContent='';
   if(!state)return;
+  document.title=!result&&onlineTurn()?'● Đến lượt bạn • Cờ Caro':PAGE_TITLE;
   const {you}=state,rival=rivalSide(),now=turn(),end=result&&onlineResultText(),full=isFull(state),playing=Boolean(you)&&full&&!result&&live;
   const presence={here:'',away:' · mất kết nối',empty:' · chưa vào'},mic=s=>state.voice[s]?' · đang bật mic':'';
   $('#machine-name').textContent=nameOf(rival);
@@ -104,7 +114,7 @@ function updateOnlineStatus(){
   $('#online-draw').disabled=!playing||state.draw===you;$('#online-draw').classList.toggle('primary',playing&&state.draw===rival);
   $('#online-draw-label').textContent=playing&&state.draw===rival?'Đồng ý hòa':'Xin hòa';
   $('#online-resign').disabled=!(playing||(result&&you&&live&&!state.again.includes(you)));$('#online-resign-label').textContent=result?'Chơi lại':'Đầu hàng';
-  $('#chat-text').disabled=$('#chat-send').disabled=!you||!live;
+  $('#chat-text').disabled=$('#chat-send').disabled=!you||!live;$('#chat-quick').hidden=!you;
   $('#chat-text').placeholder=you?'Nhắn cho đối thủ…':'Chỉ hai người chơi được nhắn';
   updateVoiceButtons();
 }
@@ -120,7 +130,7 @@ function showOnlineBox(note){
   togglePanel(false);if(!$('#online').open)$('#online').showModal();
 }
 function closeTable(){
-  const table=online;clearTimeout(table.timer);stopVoice();online=null;table.socket.close();
+  const table=online;clearTimeout(table.timer);stopVoice();online=null;table.socket.close();keepAwake();document.title=PAGE_TITLE;
   clearTimeout($('#bubble').timer);$('#bubble').hidden=true;
 }
 // Rời bàn thì về lại ván đang chơi trên máy này. note là lý do cần báo, nếu có.
@@ -136,7 +146,8 @@ function leaveOnline(note){
 function askLeaveOnline(){
   if(online.state?.you){
     if(!isFull(online.state))sendOnline({type:'cancel'});
-    else if(!result){if(!confirm('Rời bàn lúc này là chịu thua. Vẫn rời?'))return false;sendOnline({type:'resign'})}
+    // Đối thủ đã bỏ đi thì mình rời bàn không bị tính thua.
+    else if(!result&&online.state.players[rivalSide()]==='here'){if(!confirm('Rời bàn lúc này là chịu thua. Vẫn rời?'))return false;sendOnline({type:'resign'})}
   }
   leaveOnline();return true;
 }
@@ -169,25 +180,47 @@ function chatLine({mine,text,at}){
   line.className=mine?'mine':'theirs';line.textContent=text;time.textContent=new Date(at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
   line.append(time);return line;
 }
+// Khung chat có thể nằm ngoài màn hình nên lời của đối thủ còn hiện cạnh tên họ một lúc.
+function showBubble(text){
+  const bubble=$('#bubble');clearTimeout(bubble.timer);bubble.textContent=text;bubble.hidden=false;
+  bubble.timer=setTimeout(()=>{bubble.hidden=true},6000);playSound('message');
+}
 function showChat({list,add}){
   const log=$('#chat-log'),atEnd=log.scrollHeight-log.scrollTop-log.clientHeight<40;
   if(list)log.replaceChildren(...list.map(chatLine));
   if(add){
     log.append(chatLine(add));while(log.children.length>100)log.firstChild.remove();
-    if(!add.mine){
-      // Khung chat có thể nằm ngoài màn hình nên tin mới còn hiện cạnh tên đối thủ một lúc.
-      const bubble=$('#bubble');clearTimeout(bubble.timer);bubble.textContent=add.text;bubble.hidden=false;
-      bubble.timer=setTimeout(()=>{bubble.hidden=true},6000);playSound('message');
-    }
+    if(!add.mine)showBubble(add.text);
   }
   // Đang đọc tin cũ thì không kéo xuống.
   if(list||atEnd||add?.mine)log.scrollTop=log.scrollHeight;
 }
-$('#chat-form').onsubmit=event=>{
-  event.preventDefault();const input=$('#chat-text'),text=input.value.trim();
-  if(!text||!connected())return;
-  sendOnline({type:'chat',text});input.value='';
-};
+// Máy chủ bỏ tin gửi dồn dập, nên các tin được xếp hàng và gửi cách nhau một nhịp để không mất tin nào.
+const CHAT_GAP=800;
+let chatQueue=[],chatTimer=0,chatAt=0;
+function say(text){if(text&&connected()&&chatQueue.length<5){chatQueue.push({text,table:online});flushChat();return true}return false}
+function flushChat(){
+  clearTimeout(chatTimer);chatQueue=chatQueue.filter(x=>x.table===online);if(!chatQueue.length)return;
+  const wait=chatAt+CHAT_GAP-Date.now();
+  if(wait<=0&&connected()){chatAt=Date.now();sendOnline({type:'chat',text:chatQueue.shift().text})}
+  if(chatQueue.length)chatTimer=setTimeout(flushChat,Math.max(100,wait));
+}
+$('#chat-form').onsubmit=event=>{event.preventDefault();const input=$('#chat-text');if(say(input.value.trim()))input.value=''};
+onChoice('say',say);
+
+// Giữ màn hình sáng khi đang chơi, vì điện thoại tắt màn hình là mất kết nối và mất tiếng. Máy không hỗ trợ thì thôi.
+let awake=null;
+async function keepAwake(){
+  const wanted=()=>Boolean(online?.state?.you&&isFull(online.state)&&!document.hidden);
+  if(!wanted()){awake?.release?.().catch(()=>{});awake=null;return}
+  if(awake||!navigator.wakeLock)return;
+  const mine=awake={};
+  try{
+    const lock=await navigator.wakeLock.request('screen');
+    if(awake!==mine||!wanted()){lock.release().catch(()=>{});if(awake===mine)awake=null;return}
+    awake=lock;lock.onrelease=()=>{if(awake===lock)awake=null};
+  }catch{if(awake===mine)awake=null}
+}
 
 // Hỏi lại máy chủ đều đặn: vừa chỉnh đồng hồ, vừa phát hiện kết nối đã chết mà trình duyệt chưa biết.
 setInterval(()=>{
@@ -195,6 +228,7 @@ setInterval(()=>{
   if(Date.now()-online.seen>50000)online.socket.close();else sendOnline({type:'sync'});
 },20000);
 document.addEventListener('visibilitychange',()=>{
-  if(!online||document.hidden)return;
+  if(!online)return;
+  keepAwake();if(document.hidden)return;
   if(connected())sendOnline({type:'sync'});else if(online.socket.readyState===WebSocket.CLOSED)connectOnline();
 });

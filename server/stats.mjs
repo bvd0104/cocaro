@@ -2,6 +2,8 @@
 import '../rules.js';
 const {CELLS,outcome,sideToMove,other}=globalThis.caroRules();
 const ID=/^[0-9a-f]{32}$/,DAY_MS=864e5,QUEUE_AGE=7*DAY_MS;
+// Mức 1–3 là đấu với máy, trang chơi gửi lên; mức 4 là ván online, chỉ máy chủ của bàn mới ghi được.
+export const ONLINE_LEVEL=4;
 export const MAX_BODY=4000,GAMES_PER_DAY=300,ROWS_PER_DAY=20000;
 // Ngày tính theo giờ Việt Nam, dạng 2026-12-31.
 export const dayOf=time=>new Date(time+7*3600e3).toISOString().slice(0,10);
@@ -31,7 +33,7 @@ export function parseEvent(text,now){
 export function summarize(groups){
   const days=new Map(),people=new Map();
   const add=(map,id,g,extra)=>{
-    if(!map.has(id))map.set(id,{...extra,w:0,l:0,d:0,open:0,levels:{1:[0,0],2:[0,0],3:[0,0]}});
+    if(!map.has(id))map.set(id,{...extra,w:0,l:0,d:0,open:0,levels:{1:[0,0],2:[0,0],3:[0,0],4:[0,0]}});
     const x=map.get(id);x[g.result||'open']+=g.count;
     if(g.result){x.levels[g.level][1]+=g.count;if(g.result==='w')x.levels[g.level][0]+=g.count}
     return x;

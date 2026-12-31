@@ -54,6 +54,22 @@ test('mic: chỉ chuyển cho đối thủ, tắt khi mất kết nối, không 
   for(const t of [A,B,C])assert.ok(!JSON.stringify(room.view(B,all)).includes(t));
   room.leave(A);assert.deepEqual(room.view(B,all).voice,{1:false,2:false});
 });
+test('thống kê: mỗi ván xong ghi một lần cho mỗi người, đổi bên vẫn đúng người',()=>{
+  const room=new Room(),V=id(8),W=id(9);
+  room.enter({token:A,name:'An',visitor:V,create:{limit:0,side:1}},0);room.enter({token:B,name:'Bình',visitor:W},0);
+  room.act(A,{type:'resign'},0);assert.deepEqual(room.takeReport(0),[],'chưa đánh thì không tính');
+  for(const t of [A,B])room.act(t,{type:'again'},0);
+  // Bình cầm X.
+  room.act(B,{type:'move',at:0},0);room.act(A,{type:'move',at:1},0);assert.deepEqual(room.takeReport(0),[]);
+  room.act(A,{type:'resign'},0);
+  const rows=room.takeReport(0);
+  assert.deepEqual(rows.map(r=>[r.visitor,r.name,r.result,r.level,r.moves]),[[W,'Bình','w',4,2],[V,'An','l',4,2]]);
+  assert.ok(rows.every(r=>/^[0-9a-f]{32}$/.test(r.game))&&rows[0].game!==rows[1].game);
+  assert.deepEqual(room.takeReport(0),[]);
+  for(const v of [V,W])assert.ok(!JSON.stringify(room.view(A,all)).includes(v),'lộ mã khách');
+  // Trang bản cũ không gửi mã khách thì bỏ qua, không lỗi.
+  const old=table();old.act(A,{type:'move',at:0},0);old.act(B,{type:'move',at:1},0);old.act(A,{type:'resign'},0);assert.deepEqual(old.takeReport(0),[]);
+});
 test('bỏ tin quá dài',()=>{
   assert.equal(parseMessage(JSON.stringify({type:'chat',text:'x'.repeat(2000)})),null);
   assert.ok(parseMessage(JSON.stringify({type:'rtc',data:'x'.repeat(9000)})));

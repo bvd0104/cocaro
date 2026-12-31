@@ -2,9 +2,10 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#18231e"><meta name="description" content="Cờ caro 15×15 chơi với máy hoặc hai người chung máy, luật chặn hai đầu.">
-  <title>Cờ Caro • Đấu với máy</title>
-  <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=4">
+  <meta name="theme-color" content="#18231e"><meta name="description" content="Cờ caro 15×15: chơi với máy, hai người chung máy hoặc hai máy có chat và mic. Luật chặn hai đầu.">
+  <meta property="og:title" content="Cờ Caro • Vào bàn chơi với mình"><meta property="og:description" content="Mở link là vào bàn, vừa đánh cờ vừa nhắn tin và nói chuyện."><meta property="og:type" content="website">
+  <title>Cờ Caro</title>
+  <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div id="scene" class="scene" aria-hidden="true">
@@ -23,6 +24,7 @@
       <section id="chat" class="chat" aria-label="Nhắn tin với đối thủ">
         <div class="chat-head"><span id="voice-note" role="status"></span><button id="chat-deaf" hidden></button></div>
         <div id="chat-log" class="chat-log" role="log" aria-live="polite" tabindex="0"></div>
+        <div id="chat-quick" class="chat-quick" role="group" aria-label="Tin nhắn nhanh"><button type="button" data-say="👍">👍</button><button type="button" data-say="😂">😂</button><button type="button" data-say="😮">😮</button><button type="button" data-say="😭">😭</button><button type="button" data-say="Hay quá!">Hay quá!</button><button type="button" data-say="Nhanh lên!">Nhanh lên!</button><button type="button" data-say="Chờ chút nhé">Chờ chút nhé</button></div>
         <form id="chat-form" class="chat-form"><input id="chat-text" maxlength="200" aria-label="Tin nhắn" autocomplete="off" enterkeyhint="send"><button id="chat-send" class="primary">Gửi</button></form>
       </section>
       <div id="backdrop" class="backdrop"></div>
@@ -40,7 +42,7 @@
           <div><h2>Chạm để đánh</h2><div class="choices"><button data-taps="1">1 lần</button><button data-taps="2">2 lần</button></div></div>
           <div><h2>Âm thanh</h2><div class="choices"><button data-sound="on">Bật</button><button data-sound="off">Tắt</button></div></div>
         </div>
-        <div class="name-row"><h2><label for="player-name">Tên của bạn</label></h2><input id="player-name" maxlength="16" placeholder="Chưa đặt tên" autocomplete="nickname"><p>Tên và kết quả các ván đấu với máy được gửi cho chủ trang để thống kê.</p></div>
+        <div class="name-row"><h2><label for="player-name">Tên của bạn</label></h2><input id="player-name" maxlength="16" placeholder="Chưa đặt tên" autocomplete="nickname"><p>Tên và kết quả ván đấu với máy, ván online được gửi cho chủ trang để thống kê.</p></div>
         <h2>Nước đánh <span id="move-count"></span></h2>
         <div id="history" class="history"></div>
       </aside>
@@ -86,12 +88,12 @@
     <dialog id="ask" class="result" aria-labelledby="ask-title">
       <form id="ask-form" method="dialog">
         <h2 id="ask-title">Bạn tên gì?</h2>
-        <p>Tên và kết quả các ván đấu với máy được gửi cho chủ trang để thống kê. Không muốn thì bỏ qua, ván của bạn được ghi là Khách.</p>
+        <p>Tên và kết quả ván đấu với máy, ván online được gửi cho chủ trang để thống kê. Không muốn thì bỏ qua, ván của bạn được ghi là Khách.</p>
         <input id="ask-name" maxlength="16" placeholder="Tên hoặc biệt danh" aria-label="Tên của bạn" autocomplete="nickname" required>
         <button class="primary">Vào chơi</button>
       </form>
       <button id="ask-skip" class="quiet">Bỏ qua</button>
     </dialog>
   </main>
-  <script src="rules.js?v=3"></script><script src="ai.js?v=3"></script><script src="sound.js?v=3"></script><script src="game.js?v=3"></script><script src="report.js?v=3"></script><script src="thong-ke.js?v=3"></script><script src="online.js?v=4"></script><script src="voice.js?v=4"></script>
+  <script src="rules.js?v=5"></script><script src="ai.js?v=5"></script><script src="sound.js?v=5"></script><script src="game.js?v=5"></script><script src="report.js?v=5"></script><script src="thong-ke.js?v=5"></script><script src="online.js?v=5"></script><script src="voice.js?v=5"></script>
 </body></html>

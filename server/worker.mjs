@@ -66,10 +66,14 @@ export class Table extends DurableObject{
     const sockets=this.sockets(leaving),{state}=this.room;
     if(!state){for(const socket of sockets)socket.close(1000);await this.ctx.storage.deleteAlarm();await this.ctx.storage.deleteAll();return}
     if(!leaving)this.room.tick(now);
+    const report=this.room.takeReport(now);
     await this.ctx.storage.put('state',state);
     await this.ctx.storage.setAlarm(Math.min(this.room.deadline()??Infinity,state.at+KEEP_MS));
     const present=new Set(sockets.map(x=>x.deserializeAttachment()));
     for(const socket of sockets)this.send(socket,this.room.view(socket.deserializeAttachment(),present));
+    // Ghi sau khi đã báo cho người chơi; thống kê trục trặc thì ván cờ vẫn bình thường.
+    const stats=report.length&&this.env.STATS.get(this.env.STATS.idFromName('caro'));
+    for(const row of report)try{await stats.record(row)}catch(error){console.error('Không ghi được ván online',error)}
   }
 }
 

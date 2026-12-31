@@ -1,6 +1,7 @@
 // Một bàn online: giữ ván, kiểm tra luật, chuyển tin nhắn và tín hiệu nối mic giữa hai người chơi.
 // Không phụ thuộc nền tảng: worker.mjs (Cloudflare) và local.mjs (chạy thử) cùng dùng.
 import '../rules.js';
+import {dayOf,ONLINE_LEVEL} from './stats.mjs';
 const {CELLS,boardFrom,outcome,other,sideToMove}=globalThis.caroRules();
 export const CODE_PATTERN=/^[A-HJ-NP-Z2-9]{6}$/,REPLACED=4000;
 const TOKEN=/^[0-9a-f]{32}$/,CHAT_KEEP=50,CHAT_LENGTH=200,CHAT_GAP_MS=600,RTC_LENGTH=20000;
@@ -14,7 +15,7 @@ export class Room{
   get running(){return this.full&&!this.state.result}
 
   // Trả về mã lỗi nếu không vào được, null nếu được. Người thứ ba trở đi là người xem.
-  enter({token,create,name},now){
+  enter({token,create,name,visitor},now){
     if(!TOKEN.test(token))return'bad-request';
     if(create){
       if(this.state)return this.seatOf(token)?null:'exists';
@@ -25,13 +26,15 @@ export class Room{
     if(!this.state)return'missing';
     if(!this.seatOf(token)){const free=[1,2].find(s=>!this.state.seats[s]);if(free)this.state.seats[free]=token}
     this.rename(token,name);
+    // Mã khách dùng chung với thống kê ván đấu máy; chỉ giữ ở máy chủ, không gửi cho ai trong bàn.
+    const seat=this.seatOf(token);if(seat)(this.state.visitors??={1:null,2:null})[seat]=TOKEN.test(visitor)?visitor:null;
     return null;
   }
   rename(token,name){const seat=this.seatOf(token);if(seat)this.state.names[seat]=clean(name,16)}
   // Người chơi mất kết nối thì mic của họ coi như đã tắt.
   leave(token){if(this.state)this.state.voice=this.state.voice.filter(t=>t!==token)}
 
-  deal(now){const s=this.state;Object.assign(s,{moves:[],clock:{1:s.limit*60000,2:s.limit*60000},at:now,result:null,draw:null,again:[],round:s.round+1})}
+  deal(now){const s=this.state;Object.assign(s,{moves:[],clock:{1:s.limit*60000,2:s.limit*60000},at:now,result:null,draw:null,again:[],reported:false,round:s.round+1})}
   // Giờ chỉ chạy sau nước đầu tiên, giống khi chơi trên một máy.
   tick(now){
     const s=this.state;if(!s)return;
@@ -43,6 +46,15 @@ export class Room{
   }
   deadline(){const s=this.state;return this.running&&s.limit&&s.moves.length?s.at+s.clock[sideToMove(s.moves)]:null}
   finish(winner,reason){const s=this.state;Object.assign(s,{result:{winner,reason},draw:null,again:[]});s.score[winner||'d']++}
+
+  // Kết quả ván vừa xong để ghi thống kê, mỗi người một dòng; mỗi ván chỉ trả về một lần. Chưa đánh đủ hai nước thì không tính.
+  takeReport(now){
+    const s=this.state;if(!s?.result||s.reported)return[];
+    s.reported=true;const {visitors:v}=s,{winner}=s.result;
+    if(s.moves.length<2||!v||v[1]===v[2])return[];
+    return[1,2].filter(seat=>v[seat]).map(seat=>({game:[...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join(''),
+      visitor:v[seat],name:s.names[seat],day:dayOf(now),level:ONLINE_LEVEL,result:!winner?'d':winner===seat?'w':'l',moves:s.moves.length}));
+  }
 
   // Nhận một thao tác của người đang ngồi bàn; không hợp lệ thì bỏ qua.
   // Trả về {direct: [{to, data}], quiet}: tin gửi riêng cho từng người, quiet là trạng thái bàn không đổi nên khỏi phát lại.
@@ -71,7 +83,7 @@ export class Room{
     if(m.type==='again'&&s.result&&!s.again.includes(seat)){
       s.again.push(seat);
       // Cả hai cùng muốn chơi lại thì đổi bên cho công bằng.
-      if(s.again.length===2){s.seats=swap(s.seats);s.names=swap(s.names);s.score={...swap(s.score),d:s.score.d};this.deal(now)}
+      if(s.again.length===2){s.seats=swap(s.seats);s.names=swap(s.names);if(s.visitors)s.visitors=swap(s.visitors);s.score={...swap(s.score),d:s.score.d};this.deal(now)}
     }
     if(m.type==='cancel'&&!this.full)this.state=null;
     return{direct};

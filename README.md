@@ -6,7 +6,7 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 
 - Chơi với máy ba mức Dễ, Vừa, Khó, hoặc hai người chung một máy.
 - Chơi online (nút "2 người 2 máy"): mở bàn, gửi link mời hoặc mã 6 ký tự; có đồng hồ, xin hòa, đầu hàng, chơi lại đổi quân, tỉ số, tự nối lại khi rớt mạng, người thứ ba vào xem.
-- Trong bàn online có khung chat (chỉ hai người chơi đọc được) và nút mic để nói chuyện trực tiếp.
+- Trong bàn online có khung chat (chỉ hai người chơi đọc được), tin nhắn nhanh và nút mic để nói chuyện trực tiếp.
 - Luật chặn hai đầu: đủ 5 quân liền trở lên là thắng, trừ khi cả hai đầu đều bị quân đối thủ chặn sát. Mép bàn không tính là chặn. Bàn kín mà chưa ai thắng là hòa.
 - Đi lại, gợi ý, đồng hồ 5, 10 hoặc 15 phút mỗi bên, tự lưu ván và thành tích trong trình duyệt.
 - Màn hình cảm ứng mặc định phải chạm hai lần mới đánh, để không đánh nhầm ô; đổi được trong Tùy chọn. Bàn phím dùng mũi tên và Enter.
@@ -44,7 +44,7 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 
 Cách tính:
 
-- Chỉ ghi ván đấu với máy, chưa ghi ván online. Ngày tính theo giờ Việt Nam. Số liệu chỉ có từ lúc bật.
+- Ghi ván đấu với máy và ván online (máy chủ của bàn tự ghi khi ván xong, từ hai nước trở lên). Ván hai người chung máy không ghi. Ngày tính theo giờ Việt Nam. Số liệu chỉ có từ lúc bật.
 - Tỉ lệ thắng là số ván thắng trên số ván đã xong; ván bỏ dở đếm riêng.
 - Mỗi trình duyệt là một người. Tên do người chơi tự đặt; đổi máy hoặc xóa dữ liệu trình duyệt thì thành người mới. Sáu ký tự sau tên giúp phân biệt người trùng tên.
 - Máy chủ tính lại kết quả từ các nước đi, nhưng người cố tình vẫn có thể gửi ván giả.
