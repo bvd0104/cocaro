@@ -5,6 +5,8 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 ## Tính năng
 
 - Chơi với máy ba mức Dễ, Vừa, Khó, hoặc hai người chung một máy.
+- Chơi online hai máy: mở bàn, gửi link mời hoặc mã 6 ký tự; có đồng hồ, xin hòa, đầu hàng, chơi lại đổi quân, tỉ số, tự nối lại khi rớt mạng, người thứ ba vào xem.
+- Trong bàn online có khung chat (chỉ hai người chơi đọc được) và nút mic để nói chuyện trực tiếp.
 - Luật chặn hai đầu: đủ 5 quân liền trở lên là thắng, trừ khi cả hai đầu đều bị quân đối thủ chặn sát. Mép bàn không tính là chặn. Bàn kín mà chưa ai thắng là hòa.
 - Đi lại, gợi ý, đồng hồ 5, 10 hoặc 15 phút mỗi bên, tự lưu ván và thành tích trong trình duyệt.
 - Màn hình cảm ứng mặc định phải chạm hai lần mới đánh, để không đánh nhầm ô; đổi được trong Tùy chọn. Bàn phím dùng mũi tên và Enter.
@@ -15,8 +17,9 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 - `rules.js`: luật, dùng chung cho trang chơi, máy chơi và máy chủ.
 - `ai.js`: máy chơi, tìm kiếm alpha-beta kèm dò chuỗi thắng bằng nước đánh bốn. Chạy ở luồng riêng (Web Worker) nên trang không bị khựng.
 - `game.js`: giao diện và diễn biến ván. `sound.js`: âm thanh. `report.js`: gửi kết quả ván.
+- `online.js`: chơi online và chat. `voice.js`: nói chuyện bằng mic qua WebRTC.
 - `thong-ke.js`: bảng người chơi theo ngày, phải có mã. `thong-ke.html` chỉ chuyển địa chỉ cũ về trang chơi.
-- `server/`: máy chủ thống kê. `stats.mjs` là phần xử lý chung, `local.mjs` để thử trên máy, `worker.mjs` cho Cloudflare.
+- `server/`: máy chủ. `stats.mjs` xử lý thống kê, `room.mjs` giữ một bàn online, `local.mjs` để thử trên máy, `worker.mjs` cho Cloudflare.
 
 ## Chạy thử và kiểm tra
 
@@ -24,7 +27,15 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 - `node --test test/`: test luật, máy chơi và thống kê.
 - `node tools/match.mjs 3 2 4`: cho mức Khó đấu mức Vừa 4 ván.
 
-## Máy chủ thống kê
+## Mic và chat
+
+- Tiếng nói đi thẳng giữa hai máy, máy chủ chỉ giúp hai máy tìm thấy nhau và không lưu gì. Vì nối thẳng nên hai máy biết địa chỉ IP của nhau.
+- Chưa có máy chủ chuyển tiếp (TURN), nên một số mạng 4G hoặc mạng công ty có thể không nối tiếng được; chơi và chat vẫn bình thường.
+- Mic chỉ dùng được trên trang `https` hoặc `localhost`.
+- Bàn online giữ 50 tin nhắn gần nhất và tự xóa sau 24 giờ không ai chơi.
+- Thử hai người trên một máy: mở `http://localhost:5520` và `http://127.0.0.1:5520`, hai địa chỉ này lưu dữ liệu riêng.
+
+## Máy chủ
 
 - Đang chạy trên Cloudflare, địa chỉ nằm ở `STATS_SERVER` trong `report.js`. Trang chơi được phép gửi về nằm ở `ALLOWED_ORIGINS` trong `server/wrangler.toml`.
 - Sửa `rules.js` hoặc `server/` thì phải triển khai lại: `npx wrangler deploy` trong thư mục `server`. Wrangler mới cần Node 22; với Node 20 dùng `npx wrangler@4.50.0`.
@@ -33,7 +44,7 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 
 Cách tính:
 
-- Chỉ ghi ván đấu với máy. Ngày tính theo giờ Việt Nam. Số liệu chỉ có từ lúc bật.
+- Chỉ ghi ván đấu với máy, chưa ghi ván online. Ngày tính theo giờ Việt Nam. Số liệu chỉ có từ lúc bật.
 - Tỉ lệ thắng là số ván thắng trên số ván đã xong; ván bỏ dở đếm riêng.
 - Mỗi trình duyệt là một người. Tên do người chơi tự đặt; đổi máy hoặc xóa dữ liệu trình duyệt thì thành người mới. Sáu ký tự sau tên giúp phân biệt người trùng tên.
 - Máy chủ tính lại kết quả từ các nước đi, nhưng người cố tình vẫn có thể gửi ván giả.

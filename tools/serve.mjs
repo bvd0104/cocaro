@@ -12,4 +12,4 @@ http.createServer(async(request,response)=>{
   // Chỉ phục vụ các file nằm ngay ở thư mục gốc.
   try{if(!type||/[\\/]/.test(name))throw Error();const data=await readFile(path.join(root,name));response.writeHead(200,{'Content-Type':`${type}; charset=utf-8`,'Cache-Control':'no-store'}).end(data)}
   catch{response.writeHead(404).end()}
-}).listen(PORT,'localhost',()=>console.log(`Trang chơi: http://localhost:${PORT}`));
+}).listen(PORT,'127.0.0.1',()=>console.log(`Trang chơi: http://localhost:${PORT}`));

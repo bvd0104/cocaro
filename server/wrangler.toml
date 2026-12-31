@@ -9,6 +9,14 @@ ALLOWED_ORIGINS = "https://bvd0104.github.io"
 name = "STATS"
 class_name = "Stats"
 
+[[durable_objects.bindings]]
+name = "TABLES"
+class_name = "Table"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Stats"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Table"]

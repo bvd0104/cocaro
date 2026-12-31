@@ -20,7 +20,9 @@ let moves=[],board=boardFrom([]),human=1,duo=false,level=2,result=null,timedOut=
 let clockLimit=0,clock={1:0,2:0},clocks=[],clockAt=0,clockTimer=0;
 let gameId=newId(),recorded=0,thinking=false,hint=-1,pending=-1,cursor=(CELLS-1)/2,turnId=0;
 let twoTaps=matchMedia('(pointer: coarse)').matches;
-const turn=()=>sideToMove(moves),ended=()=>result!==null,playerTurn=()=>duo||turn()===human;
+// online: bàn đang chơi qua mạng (xem online.js), null là chơi trên máy này.
+let online=null;
+const turn=()=>sideToMove(moves),ended=()=>result!==null,playerTurn=()=>online?onlineTurn():duo||turn()===human;
 
 // ---- Máy chơi chạy ở luồng riêng để trang không bị khựng ----
 // Tạo từ chính mã nguồn hai hàm, nhờ vậy mở thẳng index.html từ ổ đĩa vẫn chạy được.
@@ -92,8 +94,8 @@ function renderHistory(){
 }
 function choose(selector,isOn){document.querySelectorAll(selector).forEach(el=>{const on=isOn(el.dataset);el.classList.toggle('active',on);el.setAttribute('aria-pressed',on)})}
 function renderOptions(){
-  $('.app').classList.toggle('duo',duo);
-  choose('[data-opponent]',d=>(d.opponent==='duo')===duo);choose('[data-level]',d=>Number(d.level)===level);
+  $('.app').classList.toggle('duo',duo);$('.app').classList.toggle('online',Boolean(online));
+  choose('[data-opponent]',d=>d.opponent===opponent());choose('[data-level]',d=>Number(d.level)===level);
   choose('[data-side]',d=>Number(d.side)===human);choose('[data-clock]',d=>Number(d.clock)===clockLimit);
   choose('[data-taps]',d=>(d.taps==='2')===twoTaps);choose('[data-sound]',d=>(d.sound==='on')===soundOn);
 }
@@ -111,6 +113,7 @@ function updateStatus(){
   renderClock();
   for(const [id,s] of [['#human-avatar',human],['#machine-avatar',other(human)]])if($(id).dataset.side!==String(s)){$(id).dataset.side=s;$(id).innerHTML=MARKS[s]}
   $('#human-player').classList.toggle('active',!over&&mine);$('#machine-player').classList.toggle('active',!over&&!mine);
+  if(online){updateOnlineStatus();return}
   $('#undo').disabled=!canUndo();$('#hint').disabled=over||thinking||!playerTurn();
   $('#machine-level').textContent=duo?'':LEVELS[level];$('#machine-level').className=`level level-${level}`;
   $('#machine-turn').textContent=!duo&&!over&&!mine?'Đang nghĩ…':'';
@@ -136,6 +139,8 @@ function start(){
 function play(at){
   // Tính nốt giờ của bên đang đi; hết giờ đúng lúc này thì nước đi không còn hiệu lực.
   tickClock();if(ended()||board[at])return;
+  // Chơi online thì máy chủ mới là nơi thực hiện nước đánh.
+  if(online){sendOnline({type:'move',at});return}
   const player=turn();clocks.push({...clock});
   moves.push(at);board[at]=player;hint=pending=-1;moveCursor(at,false);
   playSound(player===1?'x':'o');result=outcome(moves,board);
@@ -167,7 +172,7 @@ function openResult(){
   $('#result-title').textContent=title;$('#result-reason').textContent=`${reason}, sau ${moves.length} nước.`;
   togglePanel(false);box.showModal();playSound(lost?'lose':result.winner?'win':'start');
 }
-const canUndo=()=>moves.length>(!duo&&human===2?1:0);
+const canUndo=()=>!online&&moves.length>(!duo&&human===2?1:0);
 function undo(){
   if(!canUndo())return;
   cancelAi();const wasEnded=ended();
@@ -202,6 +207,8 @@ function tickClock(){
   const s=turn(),before=clock[s],left=clock[s]=Math.max(0,before-elapsed);
   if(left&&left<=10000&&Math.ceil(left/1000)!==Math.ceil(before/1000)&&playerTurn())playSound('tick');
   renderClock();
+  // Online thì máy chủ quyết định hết giờ, ở đây chỉ đếm để hiển thị.
+  if(online)return;
   if(!left){cancelAi();timedOut=true;result={winner:other(s),line:[]};hint=pending=-1;finish();render();saveGame()}
 }
 function renderClock(){
@@ -215,7 +222,8 @@ function renderClock(){
 function setClock(value){clockLimit=value;clearInterval(clockTimer);if(value)clockTimer=setInterval(tickClock,200)}
 
 // ---- Lưu và mở lại ván ----
-function saveGame(){writeStore(SAVE_KEY,{v:1,moves,human,duo,level,clockLimit,clock,clocks,timedOut,recorded,gameId})}
+// Ván online nằm trên máy chủ; giữ nguyên ván đang dở trên máy này.
+function saveGame(){if(!online)writeStore(SAVE_KEY,{v:1,moves,human,duo,level,clockLimit,clock,clocks,timedOut,recorded,gameId})}
 // Dữ liệu có thể hỏng hoặc bị sửa tay nên kiểm tra trước khi dùng; sai thì mở ván mới.
 function restoreGame(){
   const d=readStore(SAVE_KEY),time=c=>c&&Number.isFinite(c[1])&&Number.isFinite(c[2]);
@@ -245,10 +253,15 @@ function openStats(){
 // ---- Nút bấm ----
 const confirmRestart=()=>ended()||moves.length<2||confirm('Bỏ ván đang chơi và bắt đầu ván mới?');
 function togglePanel(open){$('#panel').classList.toggle('open',open);$('#backdrop').classList.toggle('open',open);$('#open-panel').setAttribute('aria-expanded',open)}
-function onChoice(name,apply){document.querySelectorAll(`[data-${name}]`).forEach(el=>{el.onclick=()=>apply(el.dataset[name])})}
+function onChoice(name,apply){document.querySelectorAll(`[data-${name}]`).forEach(el=>{el.onclick=()=>apply(el.getAttribute(`data-${name}`))})}
 const restartWith=(same,change)=>{if(same||!confirmRestart())return;change();togglePanel(false);start()};
 const saveOptions=()=>writeStore(OPTIONS_KEY,{sound:soundOn,twoTaps});
-onChoice('opponent',v=>restartWith((v==='duo')===duo,()=>{duo=v==='duo'}));
+const opponent=()=>online?'online':duo?'duo':'solo';
+onChoice('opponent',v=>{
+  if(v==='online'){showOnlineBox();return}
+  if(online&&!askLeaveOnline())return;
+  restartWith(v===opponent(),()=>{duo=v==='duo'});
+});
 onChoice('side',v=>restartWith(Number(v)===human,()=>{human=Number(v)}));
 // Đổi độ khó cũng mở ván mới, để kết quả luôn được tính đúng cho một mức.
 onChoice('level',v=>restartWith(Number(v)===level,()=>{level=Number(v)}));
@@ -263,7 +276,7 @@ boardEl.addEventListener('keydown',e=>{
 $('#undo').onclick=undo;$('#hint').onclick=showHint;
 $('#new-game').onclick=()=>{if(confirmRestart())start()};
 $('#open-panel').onclick=()=>togglePanel(true);$('#close-panel').onclick=$('#backdrop').onclick=()=>togglePanel(false);
-$('#result-new').onclick=start;$('#result-undo').onclick=()=>{$('#result').close();undo()};$('#result-close').onclick=()=>$('#result').close();
+$('#result-new').onclick=()=>{if(online)sendOnline({type:'again'});else start()};$('#result-undo').onclick=()=>{$('#result').close();undo()};$('#result-close').onclick=()=>$('#result').close();
 $('#open-stats').onclick=openStats;$('#stats-close').onclick=()=>$('#stats').close();
 $('#stats-clear').onclick=()=>{if(confirm('Xóa toàn bộ thành tích đã lưu trên máy này? Không lấy lại được.')){writeStore(GAMES_KEY,[]);openStats()}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')togglePanel(false)});

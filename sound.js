@@ -63,6 +63,7 @@ const sounds={
   sip:()=>{ice({volume:.6});ice({volume:.45,delay:.07,rate:1.15});ice({volume:.2,delay:.16,rate:.92})},
   refill:()=>{pour({volume:.26});ice({volume:.32,delay:.25});ice({volume:.25,delay:.6,rate:1.1});ice({volume:.3,delay:1.25,rate:1.2})},
   tick:()=>wood({volume:.3,rate:1.9}),
+  message:()=>{pluck(784,{volume:.3});pluck(1047,{volume:.3,delay:.09})},
   tap:()=>wood({volume:.2,rate:1.3}),
   undo:()=>{scrape({volume:.6,rate:.85});scrape({volume:.5,rate:.95,delay:.12})},
   hint:()=>{boardThud({volume:.42,rate:1.5});boardThud({volume:.5,rate:1.7,delay:.13})},

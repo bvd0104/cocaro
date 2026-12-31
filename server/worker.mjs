@@ -1,12 +1,77 @@
-// Máy chủ thống kê chạy trên Cloudflare: mọi ván nằm trong một Durable Object có SQLite.
+// Máy chủ cờ caro trên Cloudflare: thống kê nằm trong một Durable Object, mỗi bàn online là một Durable Object riêng.
 import {DurableObject} from 'cloudflare:workers';
 import {handle,GAMES_PER_DAY,ROWS_PER_DAY} from './stats.mjs';
+import {Room,CODE_PATTERN,REPLACED,parseMessage} from './room.mjs';
+const KEEP_MS=24*3600e3;
 
 export default {
   fetch(request,env){
-    return handle(request,{store:env.STATS.get(env.STATS.idFromName('caro')),key:env.STATS_KEY,origins:origin=>env.ALLOWED_ORIGINS.split(',').includes(origin)});
+    const origins=origin=>env.ALLOWED_ORIGINS.split(',').includes(origin),code=new URL(request.url).pathname.match(/^\/ban\/(\w+)$/)?.[1];
+    if(code){
+      if(!CODE_PATTERN.test(code))return new Response('Không có bàn này',{status:404});
+      if(request.headers.get('Upgrade')!=='websocket')return new Response('Cần WebSocket',{status:426});
+      if(!origins(request.headers.get('Origin')))return new Response('Không được phép',{status:403});
+      return env.TABLES.get(env.TABLES.idFromName(code)).fetch(request);
+    }
+    return handle(request,{store:env.STATS.get(env.STATS.idFromName('caro')),key:env.STATS_KEY,origins});
   }
 };
+
+export class Table extends DurableObject{
+  constructor(ctx,env){
+    super(ctx,env);
+    ctx.blockConcurrencyWhile(async()=>{this.room=new Room(await ctx.storage.get('state')??null)});
+  }
+  fetch(){
+    if(this.ctx.getWebSockets().length>=30)return new Response('Bàn đã đông',{status:503});
+    const pair=new WebSocketPair();this.ctx.acceptWebSocket(pair[1]);
+    return new Response(null,{status:101,webSocket:pair[0]});
+  }
+  sockets(leaving){return this.ctx.getWebSockets().filter(x=>x!==leaving&&x.deserializeAttachment())}
+  // Kết nối vừa đứt thì bỏ qua, sẽ có sự kiện đóng riêng.
+  send(socket,data){try{socket.send(JSON.stringify(data))}catch{/* như trên */}}
+
+  async webSocketMessage(socket,text){
+    const m=parseMessage(text),now=Date.now();if(!m)return;
+    const token=socket.deserializeAttachment();
+    if(m.type==='enter'){
+      if(token)return;
+      const error=this.room.enter(m,now);
+      if(error){this.send(socket,{type:'error',error});socket.close(1000);return}
+      // Cùng một người mở lại bàn thì kết nối cũ nhường chỗ.
+      for(const old of this.sockets())if(old.deserializeAttachment()===m.token){old.serializeAttachment(null);old.close(REPLACED)}
+      this.room.leave(m.token);socket.serializeAttachment(m.token);
+      this.send(socket,this.room.chatFor(m.token));
+    }else if(token&&this.room.state){
+      const {direct,quiet,save}=this.room.act(token,m,now);
+      for(const {to,data} of direct)for(const x of this.sockets())if(x.deserializeAttachment()===to)this.send(x,data);
+      if(save)await this.ctx.storage.put('state',this.room.state);
+      if(quiet)return;
+    }else return;
+    await this.publish(now);
+  }
+  async webSocketClose(socket){await this.gone(socket)}
+  async webSocketError(socket){await this.gone(socket)}
+  async gone(socket){
+    const token=socket.deserializeAttachment();if(!token)return;
+    if(!this.sockets(socket).some(x=>x.deserializeAttachment()===token))this.room.leave(token);
+    await this.publish(Date.now(),socket);
+  }
+  async alarm(){
+    const now=Date.now(),{state}=this.room;if(!state)return;
+    if(now-state.at>=KEEP_MS){this.room.state=null;await this.publish(now);return}
+    this.room.tick(now);await this.publish(now);
+  }
+  async publish(now,leaving){
+    const sockets=this.sockets(leaving),{state}=this.room;
+    if(!state){for(const socket of sockets)socket.close(1000);await this.ctx.storage.deleteAlarm();await this.ctx.storage.deleteAll();return}
+    if(!leaving)this.room.tick(now);
+    await this.ctx.storage.put('state',state);
+    await this.ctx.storage.setAlarm(Math.min(this.room.deadline()??Infinity,state.at+KEEP_MS));
+    const present=new Set(sockets.map(x=>x.deserializeAttachment()));
+    for(const socket of sockets)this.send(socket,this.room.view(socket.deserializeAttachment(),present));
+  }
+}
 
 export class Stats extends DurableObject{
   constructor(ctx,env){
