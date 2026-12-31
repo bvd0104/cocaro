@@ -112,7 +112,7 @@ function updateOnlineStatus(){
 // ---- Hộp mở bàn và mời ----
 function showOnlineBox(note){
   const table=online;
-  $('#online-note').textContent=note??(table?'Gửi link này để mời bạn bè.':onlineServer?'Hai người, hai máy, vừa chơi vừa nhắn tin và nói chuyện.':'Máy chủ online chưa được bật.');
+  $('#online-note').textContent=note??(table?'Gửi link này để mời bạn bè.':onlineServer?'Một người mở bàn rồi gửi link, người kia mở link là vào cùng bàn.':'Máy chủ online chưa được bật.');
   $('#online-lobby').hidden=Boolean(table);$('#online-table').hidden=$('#online-leave').hidden=!table;
   $('#online-create').disabled=$('#online-enter').disabled=!onlineServer;
   if(table){$('#online-show-code').textContent=table.code;$('#online-link').value=inviteLink(table.code)}

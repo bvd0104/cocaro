@@ -5,7 +5,7 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 ## Tính năng
 
 - Chơi với máy ba mức Dễ, Vừa, Khó, hoặc hai người chung một máy.
-- Chơi online hai máy: mở bàn, gửi link mời hoặc mã 6 ký tự; có đồng hồ, xin hòa, đầu hàng, chơi lại đổi quân, tỉ số, tự nối lại khi rớt mạng, người thứ ba vào xem.
+- Chơi online (nút "2 người 2 máy"): mở bàn, gửi link mời hoặc mã 6 ký tự; có đồng hồ, xin hòa, đầu hàng, chơi lại đổi quân, tỉ số, tự nối lại khi rớt mạng, người thứ ba vào xem.
 - Trong bàn online có khung chat (chỉ hai người chơi đọc được) và nút mic để nói chuyện trực tiếp.
 - Luật chặn hai đầu: đủ 5 quân liền trở lên là thắng, trừ khi cả hai đầu đều bị quân đối thủ chặn sát. Mép bàn không tính là chặn. Bàn kín mà chưa ai thắng là hòa.
 - Đi lại, gợi ý, đồng hồ 5, 10 hoặc 15 phút mỗi bên, tự lưu ván và thành tích trong trình duyệt.
