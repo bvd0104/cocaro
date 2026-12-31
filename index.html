@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#18231e"><meta name="description" content="Cờ caro 15×15 chơi với máy hoặc hai người chung máy, luật chặn hai đầu.">
+  <title>Cờ Caro • Đấu với máy</title>
+  <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <div id="scene" class="scene" aria-hidden="true">
+    <svg class="street" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice"><path class="far" d="M92 214V46h22v-12h25v12H156V214ZM260 214V64h70V214ZM388 214V92l48 -16l48 16V214ZM550 214V82h29v-12h33v12H634V214ZM692 214V102l51 -16l51 16V214ZM858 214V78h78V214ZM996 214V96h32v-12h37v12H1090V214ZM1158 214V88l48 -16l48 16V214ZM1316 214V104h124V214Z"/><path class="near" d="M0 214V94h92V214ZM156 214V110l52 -16l52 16V214ZM330 214V26h20v-12h23v12H388V214ZM484 214V54h66V214ZM634 214V32h58V214ZM794 214V58h22v-12h25v12H858V214ZM936 214V38l30 -16l30 16V214ZM1090 214V50h68V214ZM1254 214V30h21v-12h24v12H1316V214Z"/><path class="windows" d="M18 108h10v13h-10zM64 108h10v13h-10zM18 136h10v13h-10zM64 136h10v13h-10zM130 60h10v13h-10zM130 88h10v13h-10zM130 116h10v13h-10zM130 144h10v13h-10zM229 124h10v13h-10zM229 152h10v13h-10zM278 78h10v13h-10zM278 106h10v13h-10zM278 134h10v13h-10zM364 40h10v13h-10zM364 68h10v13h-10zM364 96h10v13h-10zM364 124h10v13h-10zM364 152h10v13h-10zM407 106h10v13h-10zM455 106h10v13h-10zM407 134h10v13h-10zM455 134h10v13h-10zM523 68h10v13h-10zM523 96h10v13h-10zM523 124h10v13h-10zM523 152h10v13h-10zM608 96h10v13h-10zM608 124h10v13h-10zM608 152h10v13h-10zM648 46h10v13h-10zM648 74h10v13h-10zM648 102h10v13h-10zM648 130h10v13h-10zM738 116h10v13h-10zM738 144h10v13h-10zM810 72h10v13h-10zM810 100h10v13h-10zM810 128h10v13h-10zM905 92h10v13h-10zM905 120h10v13h-10zM905 148h10v13h-10zM1015 110h10v13h-10zM1015 138h10v13h-10zM1130 64h10v13h-10zM1130 92h10v13h-10zM1130 120h10v13h-10zM1130 148h10v13h-10zM1177 102h10v13h-10zM1225 102h10v13h-10zM1177 130h10v13h-10zM1225 130h10v13h-10zM1290 44h10v13h-10zM1290 72h10v13h-10zM1290 100h10v13h-10zM1290 128h10v13h-10zM1404 118h10v13h-10zM1404 146h10v13h-10z"/><path class="pavement" d="M0 214H1440V240H0Z"/><path class="wires" d="M0 52Q230 92 452 44Q720 104 1016 44Q1240 90 1440 50M0 62Q230 108 452 52Q720 122 1016 52Q1240 106 1440 62M452 34V214M438 44h28M1016 34V214M1002 44h28"/><g class="stools"><g transform="translate(96 196) scale(1)"><path d="M-17 0h34l3 6h-40zM-15 6h7l-4 26h-7zM8 6h7l4 26h-7zM-11 17h22v4h-22z"/></g><g transform="translate(176 200) scale(0.95)"><path d="M-17 0h34l3 6h-40zM-15 6h7l-4 26h-7zM8 6h7l4 26h-7zM-11 17h22v4h-22z"/></g><g transform="translate(500 200) scale(0.9)"><path d="M-17 0h34l3 6h-40zM-15 6h7l-4 26h-7zM8 6h7l4 26h-7zM-11 17h22v4h-22z"/></g><g transform="translate(936 200) scale(0.9)"><path d="M-17 0h34l3 6h-40zM-15 6h7l-4 26h-7zM8 6h7l4 26h-7zM-11 17h22v4h-22z"/></g><g transform="translate(1262 196) scale(1)"><path d="M-17 0h34l3 6h-40zM-15 6h7l-4 26h-7zM8 6h7l4 26h-7zM-11 17h22v4h-22z"/></g><g transform="translate(1346 200) scale(0.95)"><path d="M-17 0h34l3 6h-40zM-15 6h7l-4 26h-7zM8 6h7l4 26h-7zM-11 17h22v4h-22z"/></g></g></svg>
+    <div class="table"></div><div class="glow"></div><div class="awning"></div>
+  </div>
+  <main class="app">
+    <section class="layout">
+      <div class="board-area">
+        <div class="player" id="machine-player"><span class="avatar" id="machine-avatar"></span><div><b><span id="machine-name">Máy · </span><span id="machine-level" class="level"></span></b><small id="machine-side"></small></div><span class="turn-tag" id="machine-turn"></span><span class="clock" id="machine-clock" role="timer"></span></div>
+        <div class="board-frame"><div id="columns" class="labels columns" aria-hidden="true"></div><div id="rows" class="labels rows" aria-hidden="true"></div><div id="board" class="board" role="group" aria-label="Bàn cờ caro 15 nhân 15, dùng phím mũi tên để di chuyển"></div></div>
+        <div class="player" id="human-player"><span class="avatar" id="human-avatar"></span><div aria-live="polite"><b id="status"></b><small id="status-sub"></small></div><span class="clock" id="human-clock" role="timer"></span><button id="tea" class="tea" aria-label="Ly trà đá, chạm để uống"><svg viewBox="0 0 34 46" aria-hidden="true"><clipPath id="glass-shape"><path d="M4 3H30L27 43H7Z"/></clipPath><ellipse class="tea-shadow" cx="17" cy="43.5" rx="14" ry="2.4"/><g clip-path="url(#glass-shape)"><g class="tea-liquid"><path class="tea-fill" d="M0 11H34V60H0Z"/><path class="ice" d="M8 9l8-2 2 8-8 2zM18 12l8 2-2 8-8-2zM10 20l7-1 1 7-7 1z"/></g></g><path class="glass" d="M4 3H30L27 43H7Z"/><path class="shine" d="M9 8L11 38"/></svg></button></div>
+        <div class="actions"><button id="undo"><i>↶</i>Đi lại</button><button id="hint"><i>✧</i>Gợi ý</button><button id="new-game" class="primary"><i>↻</i>Ván mới</button><button id="open-panel" aria-controls="panel" aria-expanded="false"><i>☰</i>Tùy chọn</button></div>
+      </div>
+      <div id="backdrop" class="backdrop"></div>
+      <aside class="panel" id="panel">
+        <button id="close-panel">Đóng</button><button id="open-stats">Thành tích</button>
+        <h2>Chơi với</h2>
+        <div class="choices"><button data-opponent="solo">Máy</button><button data-opponent="duo">2 người</button></div>
+        <h2 class="solo-only">Độ khó</h2>
+        <div class="choices solo-only"><button data-level="1">Dễ</button><button data-level="2">Vừa</button><button data-level="3">Khó</button></div>
+        <h2 class="solo-only">Bạn cầm quân</h2>
+        <div class="choices solo-only"><button data-side="1">X · đi trước</button><button data-side="2">O · đi sau</button></div>
+        <h2>Đồng hồ <span>phút mỗi bên</span></h2>
+        <div class="choices"><button data-clock="0">Tắt</button><button data-clock="5">5</button><button data-clock="10">10</button><button data-clock="15">15</button></div>
+        <div class="pair">
+          <div><h2>Chạm để đánh</h2><div class="choices"><button data-taps="1">1 lần</button><button data-taps="2">2 lần</button></div></div>
+          <div><h2>Âm thanh</h2><div class="choices"><button data-sound="on">Bật</button><button data-sound="off">Tắt</button></div></div>
+        </div>
+        <div class="name-row"><h2><label for="player-name">Tên của bạn</label></h2><input id="player-name" maxlength="16" placeholder="Chưa đặt tên" autocomplete="nickname"><p>Tên và kết quả các ván đấu với máy được gửi cho chủ trang để thống kê.</p></div>
+        <h2>Nước đánh <span id="move-count"></span></h2>
+        <div id="history" class="history"></div>
+      </aside>
+    </section>
+    <dialog id="result" class="result" aria-labelledby="result-title">
+      <div id="result-mark" class="result-mark"></div>
+      <h2 id="result-title"></h2><p id="result-reason"></p>
+      <button id="result-new" class="primary">Chơi ván mới</button>
+      <div class="result-actions"><button id="result-undo">Đi lại</button><button id="result-close">Xem bàn cờ</button></div>
+    </dialog>
+    <dialog id="stats" class="result stats" aria-labelledby="stats-title">
+      <h2 id="stats-title">Thành tích</h2><p id="stats-summary"></p>
+      <table id="stats-table"></table><div id="stats-recent" class="recent"></div>
+      <button id="stats-close" class="primary" autofocus>Đóng</button>
+      <button id="stats-clear" class="quiet">Xóa thành tích</button>
+    </dialog>
+    <dialog id="ask" class="result" aria-labelledby="ask-title">
+      <form id="ask-form" method="dialog">
+        <h2 id="ask-title">Bạn tên gì?</h2>
+        <p>Tên và kết quả các ván đấu với máy được gửi cho chủ trang để thống kê. Không muốn thì bỏ qua, ván của bạn được ghi là Khách.</p>
+        <input id="ask-name" maxlength="16" placeholder="Tên hoặc biệt danh" aria-label="Tên của bạn" autocomplete="nickname" required>
+        <button class="primary">Vào chơi</button>
+      </form>
+      <button id="ask-skip" class="quiet">Bỏ qua</button>
+    </dialog>
+  </main>
+  <script src="rules.js?v=1"></script><script src="ai.js?v=1"></script><script src="sound.js?v=1"></script><script src="game.js?v=1"></script><script src="report.js?v=1"></script>
+</body></html>

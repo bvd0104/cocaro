@@ -1,0 +1,14 @@
+name = "co-caro-thong-ke"
+main = "worker.mjs"
+compatibility_date = "2026-04-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://bvd0104.github.io"
+
+[[durable_objects.bindings]]
+name = "STATS"
+class_name = "Stats"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Stats"]
