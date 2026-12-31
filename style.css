@@ -183,7 +183,6 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
   .next-2 .cell:not(.filled):hover { background: #1d5ca81f; }
 }
 
-.duo #machine-player { rotate: 180deg; }
 .duo .solo-only, .app:not(.reporting) .name-row { display: none; }
 .choices .active { border-color: var(--gold); background: #3a3f2c; color: #f6e2b8; font-weight: 600; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
