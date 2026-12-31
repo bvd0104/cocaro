@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#18231e"><meta name="description" content="Cờ caro 15×15: chơi với máy, hai người chung máy hoặc hai máy có chat và mic. Luật chặn hai đầu.">
   <meta property="og:title" content="Cờ Caro • Vào bàn chơi với mình"><meta property="og:description" content="Mở link là vào bàn, vừa đánh cờ vừa nhắn tin và nói chuyện."><meta property="og:type" content="website">
   <title>Cờ Caro</title>
-  <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=5">
+  <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <div id="scene" class="scene" aria-hidden="true">
@@ -29,7 +29,7 @@
       </section>
       <div id="backdrop" class="backdrop"></div>
       <aside class="panel" id="panel">
-        <button id="close-panel">Đóng</button><button id="open-stats">Thành tích</button><button id="open-players">Người chơi</button>
+        <button id="close-panel">Đóng</button><button id="open-stats">Lịch sử &amp; xếp hạng</button>
         <h2>Chơi với</h2>
         <div class="choices"><button data-opponent="solo">Máy</button><button data-opponent="duo">2 người<br>1 máy</button><button data-opponent="online">2 người<br>2 máy</button></div>
         <h2 class="solo-only">Độ khó</h2>
@@ -53,12 +53,6 @@
       <button id="result-new" class="primary">Chơi ván mới</button>
       <div class="result-actions"><button id="result-undo">Đi lại</button><button id="result-close">Xem bàn cờ</button></div>
     </dialog>
-    <dialog id="stats" class="result stats" aria-labelledby="stats-title">
-      <h2 id="stats-title">Thành tích</h2><p id="stats-summary"></p>
-      <table id="stats-table"></table><div id="stats-recent" class="recent"></div>
-      <button id="stats-close" class="primary" autofocus>Đóng</button>
-      <button id="stats-clear" class="quiet">Xóa thành tích</button>
-    </dialog>
     <dialog id="online" class="result online-box" aria-labelledby="online-title">
       <h2 id="online-title">2 người, 2 máy</h2><p id="online-note" role="status"></p>
       <div id="online-lobby">
@@ -78,12 +72,23 @@
       <div class="result-actions"><button id="online-leave">Rời bàn</button><button id="online-close">Đóng</button></div>
     </dialog>
     <dialog id="players" class="result players" aria-labelledby="players-title">
-      <h2 id="players-title">Người chơi theo ngày</h2>
+      <h2 id="players-title">Lịch sử và xếp hạng</h2>
+      <div class="records">
+      <section class="mine">
+        <h3>Ván của bạn trên máy này</h3><p id="stats-summary"></p>
+        <table id="stats-table"></table><div id="stats-recent" class="recent" tabindex="0"></div>
+        <button id="stats-clear" class="quiet">Xóa lịch sử trên máy này</button>
+      </section>
+      <section id="ranking" class="ranking">
+      <h3>Xếp hạng người chơi</h3>
       <form id="players-login" class="players-login"><input id="players-key" type="password" placeholder="Mã của chủ trang" aria-label="Mã xem thống kê" autocomplete="current-password" required><button class="primary">Xem</button></form>
       <div id="players-range" class="choices" hidden><button data-range="7">7 ngày</button><button data-range="30">30 ngày</button><button data-range="90">90 ngày</button></div>
       <p id="players-note" role="status"></p>
-      <div id="players-report" class="players-report" hidden><h3>Theo ngày</h3><div id="players-days"></div><h3>Theo người</h3><div class="day"><div class="wrap" id="players-people"></div></div></div>
-      <div class="result-actions"><button id="players-logout">Quên mã</button><button id="players-close">Đóng</button></div>
+      <div id="players-report" class="players-report" hidden><div class="day"><div class="wrap" id="players-people"></div></div><h3>Theo ngày</h3><div id="players-days"></div></div>
+      <button id="players-logout" class="quiet">Quên mã trên máy này</button>
+      </section>
+      </div>
+      <button id="players-close" class="primary">Đóng</button>
     </dialog>
     <dialog id="ask" class="result" aria-labelledby="ask-title">
       <form id="ask-form" method="dialog">
@@ -95,5 +100,5 @@
       <button id="ask-skip" class="quiet">Bỏ qua</button>
     </dialog>
   </main>
-  <script src="rules.js?v=5"></script><script src="ai.js?v=5"></script><script src="sound.js?v=5"></script><script src="game.js?v=5"></script><script src="report.js?v=5"></script><script src="thong-ke.js?v=5"></script><script src="online.js?v=5"></script><script src="voice.js?v=5"></script>
+  <script src="rules.js?v=6"></script><script src="ai.js?v=6"></script><script src="sound.js?v=6"></script><script src="game.js?v=6"></script><script src="report.js?v=6"></script><script src="thong-ke.js?v=6"></script><script src="online.js?v=6"></script><script src="voice.js?v=6"></script>
 </body></html>

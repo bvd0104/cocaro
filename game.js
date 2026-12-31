@@ -239,15 +239,18 @@ function readGames(){
   const list=readStore(GAMES_KEY);
   return Array.isArray(list)?list.filter(g=>g&&Number.isFinite(g.id)&&[0,1,2,3,ONLINE_LEVEL].includes(g.level)&&['w','l','d','x','o'].includes(g.result)&&Number.isInteger(g.moves)):[];
 }
-function openStats(){
+// Phần lịch sử trong bảng "Lịch sử và xếp hạng"; phần xếp hạng ở thong-ke.js.
+function showHistory(){
   const games=readGames(),solo=games.filter(g=>LEVELS[g.level]),count=(l,r)=>games.filter(g=>g.level===l&&g.result===r).length;
   let streak=0,best=0;for(const g of solo){streak=g.result==='w'?streak+1:0;best=Math.max(best,streak)}
   const wins=solo.filter(g=>g.result==='w').length;
   $('#stats-summary').textContent=solo.length?`Thắng ${wins}/${solo.length} ván với máy (${Math.round(wins/solo.length*100)}%) · Chuỗi thắng ${streak}, dài nhất ${best}`:'Chưa có ván nào với máy.';
   $('#stats-table').innerHTML='<tr><th></th><th>Thắng</th><th>Thua</th><th>Hòa</th></tr>'+[1,2,3,ONLINE_LEVEL].map(l=>`<tr><th class="level-${l}">${LEVELS[l]||'Online'}</th>${['w','l','d'].map(r=>`<td>${count(l,r)}</td>`).join('')}</tr>`).join('');
-  const names={w:'Thắng',l:'Thua',d:'Hòa',x:'X thắng',o:'O thắng'};
-  $('#stats-recent').innerHTML=games.slice(-20).reverse().map(g=>`<div class="game-row"><span>${new Date(g.id).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})}</span><span>${LEVELS[g.level]?`Máy ${LEVELS[g.level]}`:g.level?'Online':'2 người'}</span><span>${g.moves} nước</span><b class="${g.result}">${names[g.result]}</b></div>`).join('')||'<div class="empty">Chơi xong một ván là có ở đây.</div>';
-  $('#stats-clear').disabled=!games.length;togglePanel(false);if(!$('#stats').open)$('#stats').showModal();
+  const last=games.slice(-50).reverse(),names={w:'Thắng',l:'Thua',d:'Hòa',x:'X thắng',o:'O thắng'};
+  $('#stats-recent').innerHTML=last.map(g=>`<div class="game-row"><span>${new Date(g.id).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})}</span><span>${LEVELS[g.level]?`Máy ${LEVELS[g.level]}`:g.level?'Online':'2 người'}</span><span>${g.moves} nước</span><b class="${g.result}">${names[g.result]}</b></div>`).join('')||'<div class="empty">Chơi xong một ván là có ở đây.</div>';
+  // Tên đối thủ do họ tự đặt nên ghi bằng textContent, không ghép vào HTML.
+  last.forEach((g,i)=>{if(g.level===ONLINE_LEVEL&&typeof g.rival==='string'&&g.rival)$('#stats-recent').children[i].children[1].textContent=`Với ${g.rival.slice(0,16)}`});
+  $('#stats-clear').disabled=!games.length;
 }
 
 // ---- Nút bấm ----
@@ -277,8 +280,7 @@ $('#undo').onclick=undo;$('#hint').onclick=showHint;
 $('#new-game').onclick=()=>{if(confirmRestart())start()};
 $('#open-panel').onclick=()=>togglePanel(true);$('#close-panel').onclick=$('#backdrop').onclick=()=>togglePanel(false);
 $('#result-new').onclick=()=>{if(online)sendOnline({type:'again'});else start()};$('#result-undo').onclick=()=>{$('#result').close();undo()};$('#result-close').onclick=()=>$('#result').close();
-$('#open-stats').onclick=openStats;$('#stats-close').onclick=()=>$('#stats').close();
-$('#stats-clear').onclick=()=>{if(confirm('Xóa toàn bộ thành tích đã lưu trên máy này? Không lấy lại được.')){writeStore(GAMES_KEY,[]);openStats()}};
+$('#stats-clear').onclick=()=>{if(confirm('Xóa toàn bộ lịch sử ván đấu đã lưu trên máy này? Không lấy lại được.')){writeStore(GAMES_KEY,[]);showHistory()}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')togglePanel(false)});
 let sips=0;$('#tea').onclick=()=>{sips=(sips+1)%5;$('#tea').className=`tea sip-${sips}`;playSound(sips?'sip':'refill')};
 const buttonSounds={undo:'undo','result-undo':'undo',hint:'hint','new-game':'start','result-new':'start'};

@@ -1,4 +1,4 @@
-// Bảng người chơi theo ngày, dành cho chủ trang có mã. Mở từ nút trong Tùy chọn hoặc địa chỉ có đuôi #thong-ke.
+// Bảng "Lịch sử và xếp hạng": lịch sử của máy này ai cũng xem được (game.js), xếp hạng dành cho chủ trang có mã. Mở từ nút trong Tùy chọn hoặc địa chỉ có đuôi #thong-ke.
 // Tên do người chơi tự đặt nên luôn ghi bằng textContent, không ghép vào HTML.
 {
   const KEY='co-caro-ma-thong-ke',box=$('#players'),note=$('#players-note');
@@ -8,14 +8,17 @@
   const remember=value=>{key=value;try{if(value)sessionStorage.setItem(KEY,value);else sessionStorage.removeItem(KEY)}catch{/* Không nhớ được thì thôi. */}};
   function make(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el}
   const percent=x=>x.rate===null?'–':`${x.rate}%`,showDay=day=>day.split('-').reverse().join('/');
+  // Xếp theo số ván thắng, bằng nhau thì tới tỉ lệ thắng.
+  const byRank=(a,b)=>b.w-a.w||(b.rate??-1)-(a.rate??-1)||b.done-a.done;
   function table(people,withDays){
     const el=make('table'),head=make('tr'),body=make('tbody'),top=make('thead');
-    for(const title of ['Tên','Tỉ lệ thắng',...(withDays?['Số ngày']:[]),'Đã xong','Thắng','Thua','Hòa','Bỏ dở','Dễ','Vừa','Khó','Online'])head.append(make('th',title));
-    for(const p of people){
-      const row=make('tr'),name=make('td',`${p.name||'Khách'} `);name.append(make('small',p.id));row.append(name,make('td',percent(p),'rate'));
+    for(const title of ['Tên','Thắng','Thua','Hòa','Tỉ lệ','Bỏ dở',...(withDays?['Số ngày']:[]),'Dễ','Vừa','Khó','Online'])head.append(make('th',title));
+    for(const [i,p] of [...people].sort(byRank).entries()){
+      const row=make('tr'),name=make('td',`${i+1}. ${p.name||'Khách'} `),me=visitor.startsWith(p.id);
+      name.append(make('small',me?'(bạn)':p.id));row.classList.toggle('me',me);row.append(name);
+      for(const v of [p.w,p.l,p.d])row.append(make('td',v));
+      row.append(make('td',percent(p),'rate'),make('td',p.open));
       if(withDays)row.append(make('td',p.days));
-      for(const v of [p.done,p.w,p.l,p.d])row.append(make('td',v));
-      row.append(make('td',p.open));
       for(const l of [1,2,3,4])row.append(make('td',p.levels[l]?.[1]?p.levels[l].join('/'):'–'));
       body.append(row);
     }
@@ -32,9 +35,9 @@
     note.textContent=days.length?`${people.length} người trong ${range} ngày qua. Cột Dễ, Vừa, Khó, Online là số ván thắng trên số ván đã xong.`:`Chưa có ai chơi trong ${range} ngày qua.`;
   }
   // message là câu báo khi phải nhập lại mã.
-  async function load(message='Chỉ chủ trang có mã mới xem được.'){
+  async function load(message='Nhập mã của chủ trang để xem xếp hạng.'){
     const id=++asked;
-    $('#players-login').hidden=Boolean(key);$('#players-range').hidden=$('#players-logout').disabled=!key;
+    $('#players-login').hidden=Boolean(key);$('#players-range').hidden=$('#players-logout').hidden=!key;
     if(!key){$('#players-report').hidden=true;note.textContent=message;return}
     choose('[data-range]',d=>Number(d.range)===range);note.textContent='Đang tải…';
     try{
@@ -46,8 +49,12 @@
       const data=await response.json();if(id===asked)show(data);
     }catch{if(id===asked){$('#players-report').hidden=true;note.textContent='Không nối được máy chủ thống kê, thử lại sau.'}}
   }
-  function open(){if(!statsServer||box.open)return;togglePanel(false);if($('#ask').open)$('#ask').close();box.showModal();load()}
-  $('#open-players').onclick=open;$('#players-close').onclick=()=>box.close();
+  function open(){
+    if(box.open)return;
+    togglePanel(false);if($('#ask').open)$('#ask').close();showHistory();box.showModal();
+    $('#ranking').hidden=!statsServer;if(statsServer)load();
+  }
+  $('#open-stats').onclick=open;$('#players-close').onclick=()=>box.close();
   $('#players-login').onsubmit=event=>{event.preventDefault();remember($('#players-key').value);$('#players-key').value='';load()};
   $('#players-logout').onclick=()=>{remember('');load()};
   onChoice('range',value=>{range=Number(value);load()});

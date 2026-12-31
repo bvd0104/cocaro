@@ -66,7 +66,7 @@ function applyOnlineState(state){
   else if($('#online').open)showOnlineBox();
   // Chỉ ghi thành tích khi thấy ván kết thúc ngay lúc này, để tải lại trang không ghi trùng.
   if(result&&state.you&&!fresh&&!before.result&&moves.length>1)
-    writeStore(GAMES_KEY,[...readGames(),{id:Date.now(),level:ONLINE_LEVEL,result:!result.winner?'d':result.winner===state.you?'w':'l',moves:moves.length}].slice(-MAX_GAMES));
+    writeStore(GAMES_KEY,[...readGames(),{id:Date.now(),level:ONLINE_LEVEL,result:!result.winner?'d':result.winner===state.you?'w':'l',moves:moves.length,rival:state.names[rivalSide()]}].slice(-MAX_GAMES));
   if(!fresh&&state.you){
     const rival=rivalSide();
     if(state.draw===rival&&before.draw!==rival)showBubble('Mình xin hòa nhé?');

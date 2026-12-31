@@ -103,7 +103,7 @@ button i { margin-right: 7px; font-style: normal; }
 #open-panel, #close-panel, .backdrop { display: none; }
 .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 
-#open-stats, #open-players { float: right; min-height: 34px; margin-top: -6px; font-size: 13px; }
+#open-stats { float: right; min-height: 34px; margin-top: -6px; font-size: 13px; }
 .panel { margin-top: 0; padding: 22px; border: 1px solid #d9b8752b; border-radius: 14px; background: var(--panel); }
 .panel h2 { display: flex; justify-content: space-between; margin: 20px 0 8px; color: #d8c79c; font-size: 13px; font-weight: 600; }
 .panel > h2:first-of-type { min-height: 24px; margin-top: 0; }
@@ -126,19 +126,17 @@ button i { margin-right: 7px; font-style: normal; }
 .result.lost { border-color: #a9584c; background: linear-gradient(170deg, #4a2a26, #221c1a 60%); }
 .result.lost h2 { color: #f2a596; }
 /* Sổ thành tích */
-.stats { width: min(400px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 20px 16px 12px; }
-.stats h2 { font-size: 22px; }
-.stats p { margin: 6px 0 12px; font-size: 13px; }
-.stats table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.stats th, .stats td { padding: 8px 4px; border-bottom: 1px solid #ffffff14; font-weight: 500; }
-.stats th:first-child { text-align: left; }
-.stats td b { color: #f7d98f; font-size: 15px; }
-.recent { height: 168px; margin: 12px 0; overflow: auto; text-align: left; scrollbar-color: #56634f transparent; }
+.mine p { margin: 6px 0 12px; font-size: 13px; }
+.mine table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mine th, .mine td { padding: 8px 4px; border-bottom: 1px solid #ffffff14; font-weight: 500; }
+.mine th:first-child { text-align: left; }
+.mine td b { color: #f7d98f; font-size: 15px; }
+.recent { max-height: 226px; margin: 12px 0; overflow: auto; text-align: left; scrollbar-color: #56634f transparent; }
 .game-row { display: grid; grid-template-columns: 42px 1fr auto 74px; gap: 8px; padding: 7px 4px; border-bottom: 1px solid #ffffff0d; color: #cbcdbd; font-size: 12.5px; }
 .game-row b { text-align: right; font-weight: 600; }
 .game-row .w { color: #9ad28a; }
 .game-row .l { color: #ffb09f; }
-.stats td, .game-row { white-space: nowrap; }
+.mine td, .game-row { white-space: nowrap; }
 .quiet { width: 100%; min-height: 40px; margin-top: 4px; border: 0; background: none; color: #cbcdbd; font-size: 13px; }
 @keyframes result-in { from { opacity: 0; transform: scale(.92); } }
 
@@ -191,13 +189,16 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
 .result-mark { display: flex; justify-content: center; width: max-content; margin: 0 auto 14px; padding: 8px; border-radius: 14px; background: var(--paper); }
 .result-mark .mark { width: 64px; height: 64px; }
 .result input { margin-bottom: 10px; }
-.stats td { text-align: center; }
+.mine td { text-align: center; }
 /* Thống kê người chơi, chỉ chủ trang có mã mới xem được. */
-.app:not(.reporting) #open-players, .players [hidden] { display: none; }
-.players { width: min(860px, calc(100% - 16px)); max-width: none; max-height: calc(100% - 16px); overflow: auto; padding: 18px 16px 14px; }
+.players [hidden] { display: none; }
+.players { width: min(1060px, calc(100% - 16px)); max-width: none; max-height: calc(100% - 16px); overflow: auto; padding: 18px 16px 14px; }
 .players h2 { margin-bottom: 14px; font-size: 22px; }
 .players h3 { margin: 18px 0 8px; color: #d8c79c; font-size: 14px; font-weight: 600; text-align: left; }
 .players p { min-height: 18px; margin: 10px 0 0; font-size: 13px; }
+.records { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 0 24px; margin-bottom: 12px; }
+.records h3 { margin-top: 4px; }
+.ranking .me td { background: #d5ad681f; }
 .players-login { display: grid; grid-template-columns: 1fr 96px; gap: 8px; }
 .players-login input { margin: 0; }
 .day { margin-bottom: 8px; border: 1px solid #d9b8752b; border-radius: 12px; background: #1b2821; text-align: left; }
@@ -260,8 +261,7 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
   .panel { padding: 18px 20px; }
   .panel h2 { margin: 13px 0 6px; }
   .panel button, .panel input { min-height: 40px; }
-  .panel #open-stats, .panel #open-players { min-height: 32px; }
-  #open-players { margin-right: 8px; }
+  .panel #open-stats { min-height: 32px; }
   .history { height: clamp(90px, calc(100vh - 680px), 240px); }
 }
 @media (min-width: 901px) {
@@ -272,6 +272,7 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
   .online .chat, .online .panel { grid-column: 2; }
 }
 @media (max-width: 900px) {
+  .records { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   /* Màn hình chơi vừa khít chiều cao thiết bị, bàn cờ co theo phần còn lại. */
   .scene { --street: 112px; }
   .awning { height: 7px; -webkit-mask-size: 22px 100%; mask-size: 22px 100%; }
@@ -301,7 +302,7 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
   .panel { position: fixed; z-index: 10; inset: auto 0 0; width: min(100%, 560px); max-height: 100%; margin: 0 auto; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); overflow: auto; border-radius: 16px 16px 0 0; visibility: hidden; transform: translateY(100%); transition: transform .2s, visibility .2s; }
   .panel.open { visibility: visible; transform: none; }
   .panel h2 { margin: 12px 0 6px; }
-  #close-panel, .panel #open-stats, .panel #open-players { float: right; min-height: 36px; margin: -4px 0 0 8px; padding-inline: 9px; font-size: 13px; }
+  #close-panel, .panel #open-stats { float: right; min-height: 36px; margin: -4px 0 0 8px; padding-inline: 9px; font-size: 13px; }
   .panel > h2:first-of-type { min-height: 32px; align-items: center; }
   .history { height: 98px; }
 }

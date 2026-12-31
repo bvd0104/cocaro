@@ -10,7 +10,7 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 - Luật chặn hai đầu: đủ 5 quân liền trở lên là thắng, trừ khi cả hai đầu đều bị quân đối thủ chặn sát. Mép bàn không tính là chặn. Bàn kín mà chưa ai thắng là hòa.
 - Đi lại, gợi ý, đồng hồ 5, 10 hoặc 15 phút mỗi bên, tự lưu ván và thành tích trong trình duyệt.
 - Màn hình cảm ứng mặc định phải chạm hai lần mới đánh, để không đánh nhầm ô; đổi được trong Tùy chọn. Bàn phím dùng mũi tên và Enter.
-- Thống kê cho chủ trang: mỗi ngày có bao nhiêu người chơi, là ai, tỉ lệ thắng. Mở bằng nút Người chơi trong Tùy chọn, phải nhập mã.
+- Nút "Lịch sử & xếp hạng" trong Tùy chọn: 50 ván gần nhất của máy này, xếp hạng người chơi và thống kê theo từng ngày. Phần xếp hạng và theo ngày dành cho chủ trang, phải nhập mã.
 
 ## Các file
 
