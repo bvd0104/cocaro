@@ -44,6 +44,9 @@ test('máy chủ: ghi, thay kết quả sau khi đi lại, chặn người lạ'
   // Người khác không ghi đè được ván này.
   assert.equal((await post({visitor:id(3)})).status,403);
   assert.equal((await send('/thong-ke')).status,401);
+  assert.equal((await send('/thong-ke',{headers:{Authorization:'Bearer %'}})).status,401);
+  options.key='mã có dấu 100%';
+  assert.equal((await send('/thong-ke',{headers:{Authorization:`Bearer ${encodeURIComponent(options.key)}`}})).status,200);
   assert.equal((await send('/thong-ke',{headers:{Authorization:'Bearer sai'}})).status,401);
   assert.equal((await send('/ghi',{method:'POST',body:'{}'},'https://trang-la.example')).status,403);
   assert.equal((await send('/ghi',{method:'POST',body:'{}'})).status,400);

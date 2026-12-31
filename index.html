@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#18231e"><meta name="description" content="Cờ caro 15×15 chơi với máy hoặc hai người chung máy, luật chặn hai đầu.">
   <title>Cờ Caro • Đấu với máy</title>
-  <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=1">
+  <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <div id="scene" class="scene" aria-hidden="true">
@@ -21,7 +21,7 @@
       </div>
       <div id="backdrop" class="backdrop"></div>
       <aside class="panel" id="panel">
-        <button id="close-panel">Đóng</button><button id="open-stats">Thành tích</button>
+        <button id="close-panel">Đóng</button><button id="open-stats">Thành tích</button><button id="open-players">Người chơi</button>
         <h2>Chơi với</h2>
         <div class="choices"><button data-opponent="solo">Máy</button><button data-opponent="duo">2 người</button></div>
         <h2 class="solo-only">Độ khó</h2>
@@ -51,6 +51,14 @@
       <button id="stats-close" class="primary" autofocus>Đóng</button>
       <button id="stats-clear" class="quiet">Xóa thành tích</button>
     </dialog>
+    <dialog id="players" class="result players" aria-labelledby="players-title">
+      <h2 id="players-title">Người chơi theo ngày</h2>
+      <form id="players-login" class="players-login"><input id="players-key" type="password" placeholder="Mã của chủ trang" aria-label="Mã xem thống kê" autocomplete="current-password" required><button class="primary">Xem</button></form>
+      <div id="players-range" class="choices" hidden><button data-range="7">7 ngày</button><button data-range="30">30 ngày</button><button data-range="90">90 ngày</button></div>
+      <p id="players-note" role="status"></p>
+      <div id="players-report" class="players-report" hidden><h3>Theo ngày</h3><div id="players-days"></div><h3>Theo người</h3><div class="day"><div class="wrap" id="players-people"></div></div></div>
+      <div class="result-actions"><button id="players-logout">Quên mã</button><button id="players-close">Đóng</button></div>
+    </dialog>
     <dialog id="ask" class="result" aria-labelledby="ask-title">
       <form id="ask-form" method="dialog">
         <h2 id="ask-title">Bạn tên gì?</h2>
@@ -61,5 +69,5 @@
       <button id="ask-skip" class="quiet">Bỏ qua</button>
     </dialog>
   </main>
-  <script src="rules.js?v=1"></script><script src="ai.js?v=1"></script><script src="sound.js?v=1"></script><script src="game.js?v=1"></script><script src="report.js?v=1"></script>
+  <script src="rules.js?v=1"></script><script src="ai.js?v=1"></script><script src="sound.js?v=1"></script><script src="game.js?v=1"></script><script src="report.js?v=1"></script><script src="thong-ke.js?v=2"></script>
 </body></html>

@@ -103,7 +103,7 @@ button i { margin-right: 7px; font-style: normal; }
 #open-panel, #close-panel, .backdrop { display: none; }
 .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 
-#open-stats { float: right; min-height: 34px; margin-top: -6px; font-size: 13px; }
+#open-stats, #open-players { float: right; min-height: 34px; margin-top: -6px; font-size: 13px; }
 .panel { margin-top: 0; padding: 22px; border: 1px solid #d9b8752b; border-radius: 14px; background: var(--panel); }
 .panel h2 { display: flex; justify-content: space-between; margin: 20px 0 8px; color: #d8c79c; font-size: 13px; font-weight: 600; }
 .panel > h2:first-of-type { min-height: 24px; margin-top: 0; }
@@ -193,6 +193,25 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
 .result-mark .mark { width: 64px; height: 64px; }
 .result input { margin-bottom: 10px; }
 .stats td { text-align: center; }
+/* Thống kê người chơi, chỉ chủ trang có mã mới xem được. */
+.app:not(.reporting) #open-players, .players [hidden] { display: none; }
+.players { width: min(860px, calc(100% - 16px)); max-width: none; max-height: calc(100% - 16px); overflow: auto; padding: 18px 16px 14px; }
+.players h2 { margin-bottom: 14px; font-size: 22px; }
+.players h3 { margin: 18px 0 8px; color: #d8c79c; font-size: 14px; font-weight: 600; text-align: left; }
+.players p { min-height: 18px; margin: 10px 0 0; font-size: 13px; }
+.players-login { display: grid; grid-template-columns: 1fr 96px; gap: 8px; }
+.players-login input { margin: 0; }
+.day { margin-bottom: 8px; border: 1px solid #d9b8752b; border-radius: 12px; background: #1b2821; text-align: left; }
+.day summary { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px; font-size: 14px; cursor: pointer; }
+.day summary b { min-width: 92px; }
+.day summary span { color: var(--muted); }
+.wrap { overflow-x: auto; padding: 4px 12px 6px; }
+.wrap table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wrap th, .wrap td { padding: 8px 7px; border-top: 1px solid #ffffff14; text-align: right; font-weight: 500; }
+.wrap thead th { border: 0; color: var(--muted); font-size: 12px; }
+.wrap th:first-child, .wrap td:first-child { padding-left: 0; text-align: left; }
+.wrap small { color: var(--muted); }
+.wrap .rate { color: #f7d98f; font-weight: 600; }
 .game-row .x { color: #ffb09f; }
 .game-row .o { color: #a9cdf5; }
 @media (min-width: 901px) {
@@ -201,7 +220,8 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
   .panel { padding: 18px 20px; }
   .panel h2 { margin: 13px 0 6px; }
   .panel button, .panel input { min-height: 40px; }
-  .panel #open-stats { min-height: 32px; }
+  .panel #open-stats, .panel #open-players { min-height: 32px; }
+  #open-players { margin-right: 8px; }
   .history { height: clamp(90px, calc(100vh - 680px), 240px); }
 }
 @media (max-width: 900px) {
@@ -226,7 +246,7 @@ input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; 
   .panel { position: fixed; z-index: 10; inset: auto 0 0; width: min(100%, 560px); max-height: 100%; margin: 0 auto; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); overflow: auto; border-radius: 16px 16px 0 0; visibility: hidden; transform: translateY(100%); transition: transform .2s, visibility .2s; }
   .panel.open { visibility: visible; transform: none; }
   .panel h2 { margin: 12px 0 6px; }
-  #close-panel, .panel #open-stats { float: right; min-height: 36px; margin: -4px 0 0 8px; padding-inline: 9px; font-size: 13px; }
+  #close-panel, .panel #open-stats, .panel #open-players { float: right; min-height: 36px; margin: -4px 0 0 8px; padding-inline: 9px; font-size: 13px; }
   .panel > h2:first-of-type { min-height: 32px; align-items: center; }
   .history { height: 98px; }
 }

@@ -74,7 +74,9 @@ export async function handle(request,{store,key,origins}){
     return await store.record(row)?reply(200,{ok:true}):reply(403,{error:'limit'});
   }
   if(request.method==='GET'&&pathname==='/thong-ke'){
-    if(!await keyMatches(request.headers.get('Authorization')?.replace(/^Bearer /,''),key))return reply(401,{error:'key'});
+    // Mã có thể có dấu nên trang gửi ở dạng mã hóa phần trăm.
+    let given;try{given=decodeURIComponent(request.headers.get('Authorization')?.replace(/^Bearer /,'')||'')}catch{/* Sai dạng thì coi như sai mã. */}
+    if(!await keyMatches(given,key))return reply(401,{error:'key'});
     return reply(200,{today:dayOf(Date.now()),...summarize(await store.groups(sinceDay(searchParams.get('ngay'),Date.now())))});
   }
   return reply(404,{error:'missing'});
