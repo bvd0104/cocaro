@@ -15,18 +15,21 @@ function updateTalkButton(){
 }
 const vietnameseVoice=()=>window.speechSynthesis?.getVoices().find(v=>/^vi\b/i.test(v.lang.replace('_','-')));
 window.speechSynthesis?.getVoices();
+// Đọc thành tiếng nếu có giọng tiếng Việt; trả về null nếu không đọc được.
+function sayAloud(text){
+  const voice=soundOn&&vietnameseVoice();if(!voice)return null;
+  const line=new SpeechSynthesisUtterance(text);line.voice=voice;line.lang=voice.lang;speechSynthesis.cancel();
+  // Có trình duyệt quên báo đọc xong, nên chỉ chờ tới một lúc.
+  return Promise.race([new Promise(done=>{line.onend=line.onerror=done;speechSynthesis.speak(line)}),pauseFor(2500+text.length*110)]);
+}
 // Đọc xong mới trả về, để mic không nghe lại chính giọng của máy.
 async function speak(text){
-  const voice=soundOn&&vietnameseVoice();showBubble(text,Boolean(voice));
-  if(!voice){
+  const saying=sayAloud(text);showBubble(text,Boolean(saying));
+  if(!saying){
     if(soundOn&&!talkVoiceNoted){talkVoiceNoted=true;showMyBubble('Trình duyệt này chưa có giọng đọc tiếng Việt nên máy đáp bằng chữ.')}
     await pauseFor(900);return;
   }
-  const line=new SpeechSynthesisUtterance(text);line.voice=voice;line.lang=voice.lang;
-  speechSynthesis.cancel();
-  // Có trình duyệt quên báo đọc xong, nên chỉ chờ tới một lúc.
-  await Promise.race([new Promise(done=>{line.onend=line.onerror=done;speechSynthesis.speak(line)}),pauseFor(2500+text.length*110)]);
-  await pauseFor(250);
+  await saying;await pauseFor(250);
 }
 // Nghe một câu bằng bộ nhận dạng của trình duyệt. Trả về chữ nghe được, '' là không nghe thấy gì, hoặc ném mã lỗi.
 function hearWords(mine){
@@ -93,5 +96,23 @@ function stopTalk(){
   source?.disconnect();stream?.getTracks().forEach(t=>t.stop());window.speechSynthesis?.cancel();
   showMyBubble('');updateTalkButton();
 }
+
+// ---- Giục đi nhanh khi chơi với máy ----
+const HURRY='Đi nhanh lên, suy nghĩ lâu thế!',HURRY_AFTER=20000,HURRY_TIMES=2;
+// machine=true là bạn giục máy, false là máy giục bạn. Đang bật mic thì chỉ hiện chữ, kẻo mic nghe lại chính câu đó.
+function nudge(machine){
+  if(machine){showMyBubble(HURRY);playSound('message');return}
+  showBubble(HURRY,Boolean(!talk&&sayAloud(HURRY)));
+}
+let waitKey='',waited=0,nudged=0;
+setInterval(()=>{
+  // Chỉ tính lúc người chơi thật sự đang nhìn bàn cờ: không tính khi mở bảng khác, rời trang, hay ván mới bắt đầu.
+  const key=`${gameId}:${moves.length}`,busy=document.hidden||online||duo||ended()||thinking||!playerTurn()||moves.length<2||document.querySelector('dialog[open]')||$('#panel').classList.contains('open');
+  if(key!==waitKey){waitKey=key;waited=nudged=0}
+  if(busy)return;
+  waited+=1000;
+  if(waited>=HURRY_AFTER*(nudged+1)&&nudged<HURRY_TIMES){nudged++;nudge(false)}
+},1000);
+
 $('#talk').onclick=()=>talk?stopTalk():startTalk();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTalk()});

@@ -150,12 +150,24 @@ function play(at){
   render();saveGame();
   if(!ended()&&!playerTurn())machineMove();
 }
+// Máy luôn nghĩ một lúc rồi mới đánh; ván đã dài mà gặp nước khó thì nghĩ lâu hơn và bị giục (nudge ở talk.js).
+const THINK_MS=5000,LONG_THINK_MS=9000,LONG_GAME=10,HARD_AFTER={1:0,2:450,3:1200};
+let quickMoves=0;
+// Nước thắng ngay hoặc chặn năm thì ai cũng thấy, không gọi là khó.
+function obvious(at){
+  return[1,2].some(s=>{board[at]=s;const line=rules.winningLine(board,at);board[at]=0;return Boolean(line?.length)});
+}
 async function machineMove(){
   thinking=true;updateStatus();boardEl.classList.add('locked');
   const began=performance.now(),answer=askAi(level),id=turnId,move=await answer;
-  // Nước hiển nhiên máy tính rất nhanh, nên chờ thêm một nhịp cho giống người.
-  let pause=(moves.length<6?500:700)+Math.random()*700;if(clockLimit)pause=Math.min(pause,clock[turn()]/20);
-  await new Promise(done=>setTimeout(done,Math.max(0,pause-(performance.now()-began))));
+  if(id!==turnId)return;
+  const used=performance.now()-began,wait=ms=>new Promise(done=>setTimeout(done,Math.max(0,ms-(performance.now()-began))));
+  // Khó là khi máy phải tính lâu; cách ít nhất ba nước mới nghĩ lâu lại một lần để ván không bị chậm.
+  const hard=moves.length>=LONG_GAME&&quickMoves>=3&&used>=HARD_AFTER[level]&&!obvious(move);quickMoves=hard?0:quickMoves+1;
+  // Sắp hết giờ thì phải đánh nhanh hơn.
+  let pause=hard?LONG_THINK_MS:THINK_MS;if(clockLimit)pause=Math.min(pause,clock[turn()]/10);
+  if(pause>THINK_MS+1000){await wait(THINK_MS+500);if(id!==turnId)return;nudge(true)}
+  await wait(pause);
   if(id!==turnId)return;
   thinking=false;play(move);
 }

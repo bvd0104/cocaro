@@ -11,6 +11,7 @@ Web cờ caro 15×15 viết bằng HTML, CSS và JavaScript thuần, theo khung 
 - Đi lại, gợi ý, đồng hồ 5, 10 hoặc 15 phút mỗi bên, tự lưu ván và thành tích trong trình duyệt.
 - Màn hình cảm ứng mặc định phải chạm hai lần mới đánh, để không đánh nhầm ô; đổi được trong Tùy chọn. Bàn phím dùng mũi tên và Enter.
 - Chơi với máy có nút mic "Nói chuyện": máy chào và đáp vài câu đơn giản (xin chào, luật chơi, gợi ý, cảm ơn…) bằng chữ, kèm giọng nói nếu trình duyệt có giọng tiếng Việt. Nhận lời nói dùng dịch vụ có sẵn của trình duyệt, Chrome và Safari có thể gửi tiếng tới Google, Apple; trình duyệt không hỗ trợ thì máy chỉ nghe có tiếng hay không.
+- Máy nghĩ 5 giây mỗi nước; ván đã dài mà gặp nước khó thì nghĩ 9 giây và bị giục "Đi nhanh lên, suy nghĩ lâu thế!". Bạn nghĩ quá 20 giây thì máy giục lại, tối đa hai lần mỗi nước.
 - Nút "Lịch sử & xếp hạng" trong Tùy chọn: 50 ván gần nhất của máy này, xếp hạng người chơi và thống kê theo từng ngày. Xếp hạng ai cũng xem được (tên và số ván đã xong, tối đa 50 người); phần theo ngày dành cho chủ trang, phải nhập mã.
 
 ## Các file
